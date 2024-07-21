@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project id="8b165e77-3dcd-4f74-8a15-afd60f15f62c" activeEnvironment="Default" name="REST Project 1" resourceRoot="" soapui-version="5.7.2" xmlns:con="http://eviware.com/soapui/config">
+    <con:settings/>
+    <con:interface xsi:type="con:RestService" id="65f8d17a-7879-41bd-80f6-77550d9b9e5a" wadlVersion="http://wadl.dev.java.net/2009/02" name="" type="rest" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <con:settings/>
+        <con:definitionCache type="TEXT" rootPart=""/>
+        <con:endpoints/>
+        <con:resource name="post" path="/${#Project#path}" id="e7e47e0d-a23b-4a3f-a606-2faba9c09d52">
+            <con:settings/>
+            <con:parameters/>
+            <con:method name="Post" id="0fb4fec6-5114-4ff5-a289-4d369a38cf99" method="POST">
+                <con:settings/>
+                <con:parameters/>
+                <con:representation type="RESPONSE">
+                    <con:mediaType>application/json; charset=utf-8</con:mediaType>
+                    <con:status>201</con:status>
+                    <con:params/>
+                    <con:element xmlns:user="https://gorest.co.in/public/v2/users">user:Response</con:element>
+                </con:representation><con:representation type="REQUEST">
+                <con:mediaType>application/json</con:mediaType><con:params/>
+            </con:representation>
+                <con:request name="Post" id="40cb43fc-3ff7-4bde-b71f-a938d307734b" mediaType="application/json" postQueryString="false">
+                    <con:settings>
+                        <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">
+                            <xml-fragment/>
+                        </con:setting>
+                    </con:settings>
+                    <con:endpoint>${#Project#baseUrl}</con:endpoint>
+                    <con:request/>
+                    <con:credentials><con:authType>No Authorization</con:authType></con:credentials>
+                    <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+                    <con:jmsPropertyConfig/><con:parameters/>
+                </con:request>
+            </con:method>
+        </con:resource>
+        <con:resource name="get" path="/${#Project#path}" id="e7e47e0d-a23b-4a3f-a606-2faba9c09d52">
+            <con:settings/>
+            <con:parameters/>
+            <con:method name="get" id="0fb4fec6-5114-4ff5-a289-4d369a38cf99" method="GET">
+                <con:settings/>
+                <con:parameters/>
+                <con:representation type="RESPONSE">
+                    <con:mediaType>application/json; charset=utf-8</con:mediaType>
+                    <con:status>201 200</con:status>
+                    <con:params/>
+                    <con:element xmlns:user="https://gorest.co.in/public/v2/users">user:Response</con:element>
+                </con:representation>
+                <con:representation type="REQUEST">
+                    <con:mediaType>application/json</con:mediaType>
+                    <con:params/></con:representation>
+                <con:request name="Get" id="40cb43fc-3ff7-4bde-b71f-a938d307734b" mediaType="application/json" postQueryString="false">
+                    <con:settings>
+                        <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">
+                            &lt;xml-fragment/>
+                        </con:setting>
+                    </con:settings>
+                    <con:endpoint>${#Project#baseUrl}</con:endpoint>
+                    <con:request/><con:originalUri>https://gorest.co.in/public/v2/users</con:originalUri>
+                    <con:credentials>
+                        <con:authType>No Authorization</con:authType>
+                    </con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/><con:jmsPropertyConfig/>
+                    <con:parameters/>
+                </con:request>
+            </con:method>
+        </con:resource>
+    </con:interface>
+    <con:testSuite id="e56e2e7a-73c8-4235-824f-6e72252b3c62" name="Demo-SoapUI">
+        <con:settings/><con:runType>SEQUENTIAL</con:runType>
+        <con:testCase id="ced012ca-0836-4734-b217-f399b7b643ed" failOnError="true" failTestCaseOnErrors="true" keepSession="false" maxResults="0" name="Sample post request" searchProperties="true">
+            <con:settings/><con:testStep type="groovy" name="Pre-request" id="e8557b57-a614-40ea-861e-f1125597d076">
+            <con:settings/>
+            <con:config>
+                <script>// Set path
+                    // Get the current value of path from environment variables or other sources
+                    def dynamicPathValue = context.expand('${#Project#path}')
+                    // Modify the path value as needed
+                    def modifiedPathValue = "public/v2/users"
+                    // Set the path in environment variables
+                    context.setProperty("path", modifiedPathValue)
+                    // Set the path at the project level
+                    testRunner.testCase.testSuite.project.setPropertyValue("path", modifiedPathValue)
+                    // Log the updated dynamicPathValue for verification
+                    log.info("Updated dynamicPathValue: $modifiedPathValue")
+
+                                        // Set Authorization header
+                                        def authToken = context.expand('${#Project#token}')
+                                        if (authToken) {
+                                            def request = testRunner.testCase.testSteps["postRequest"].getHttpRequest()
+                                            def headersMap = new com.eviware.soapui.support.types.StringToStringMap()
+                                            headersMap.put("Authorization", "Bearer " + authToken.toString())
+                                            request.setRequestHeaders(headersMap)
+                                            log.info("Authorization header added: Bearer $authToken")
+                                        } else {
+                                            log.error("Authentication token not available. Unable to set Authorization header.")
+                                        }
+
+                                        // Set Content-Type header
+                                        def contentType = context.expand('${#Project#content-type}')
+                                        log.info("Content-Type: $contentType") // Log the content type for verification
+
+                                        // Set the request headers map
+                                        def request = testRunner.testCase.testSteps["postRequest"].getHttpRequest()
+                                        def headersMap = new com.eviware.soapui.support.types.StringToStringMap()
+                                        headersMap.put("Content-Type", contentType)
+                                        headersMap.put("Authorization", "Bearer " + authToken.toString())
+                                        request.setRequestHeaders(headersMap)
+
+                                        // Log the headers for verification
+                                        log.info("Headers set: $headersMap")
+
+                                        // Generate a random string for the email address
+                                        def randomString = generateRandomString(10)
+                                        def email = "random" + randomString + "@conn-ohara.test"
+
+                                        // Set request body
+                                        // Define the request body data
+                                        def requestBody = [
+                                            id: 11,
+                                            name: "ABC",
+                                            email: email, // Use the generated email here
+                                            gender: "female",
+                                            status: "inactive"
+                                        ]
+
+                                        // Convert the request body data to a JSON string
+                                        def requestBodyString = new groovy.json.JsonBuilder(requestBody).toPrettyString()
+
+                                        // Set the request body
+                                        testRunner.testCase.testSteps["postRequest"].httpRequest.setRequestContent(requestBodyString)
+
+                                        // Log the set request body for verification
+                                        log.info("Request body set: $requestBodyString")
+
+                                        // Update the request body
+                                        // Get the existing request body data
+                                        def requestBodyData = new groovy.json.JsonSlurper().parseText(requestBodyString)
+
+                                        // Add a new key-value pair
+                                        requestBodyData.name = "Jasleen"
+                                        requestBodyData.surname = "Multani"
+                                        log.info("Request body updated: ${new groovy.json.JsonBuilder(requestBodyData).toPrettyString()}")
+
+                                        // Remove an existing key-value pair
+                                        requestBodyData.remove("surname")
+
+                                        // Update the request body
+                                        testRunner.testCase.testSteps["postRequest"].httpRequest.setRequestContent(new groovy.json.JsonBuilder(requestBodyData).toPrettyString())
+
+                                        // Log the updated request body for verification
+                                        log.info("Request body updated: ${new groovy.json.JsonBuilder(requestBodyData).toPrettyString()}")
+
+                                        /**
+                                         * Generates a random string of specified length
+                                         * @param length Length of the random string
+                                         * @return Randomly generated string
+                                         */
+                                        def generateRandomString(length) {
+                                            def chars = (('a'..'z') + ('A'..'Z') + ('0'..'9')).toList()
+                                            def random = new Random()
+                                            (1..length).collect { chars[random.nextInt(chars.size())] }.join()
+                                    }
+                </script>
+            </con:config>
+</con:testStep>
+            <con:testStep type="restrequest" name="postRequest" id="d8026712-3680-4719-8820-ffe3787327db">
+            <con:settings/>
+            <con:config service="" resourcePath="/${#Project#path}" methodName="Post" xsi:type="con:RestRequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+                <con:restRequest name="Post - Post" id="40cb43fc-3ff7-4bde-b71f-a938d307734b" mediaType="application/json" postQueryString="false">
+                    <con:settings>
+                        <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers"
+                        >&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config">&#13;
+  &lt;con:entry key="Authorization" value="Bearer 759f53345b10478a6fa17daa758f0fecaf62de8beb6c6456f565d28c2fdd3d41"/>&#13;
+  &lt;con:entry key="Content-Type" value="application/json"/>&#13;
+&lt;/xml-fragment></con:setting></con:settings><con:endpoint>${#Project#baseUrl}</con:endpoint><con:request>{
+    "id": 11,
+    "name": "Jasleen",
+    "email": "randomTzExxZratp@conn-ohara.test",
+    "gender": "female",
+    "status": "inactive"
+}</con:request><con:originalUri>https://gorest.co.in/public/v2/users</con:originalUri><con:assertion type="GroovyScriptAssertion" id="eeeaa9e5-9d13-474b-8b40-ebd87bb67a4b" name="Script Assertion">
+                    <con:configuration>
+                        <scriptText>def httpResponse = messageExchange.getResponseContent()
+
+// Parse the response body
+def responseBody = new groovy.json.JsonSlurper().parseText(httpResponse)
+
+// Convert the ID to a string
+def idAsString = responseBody.id.toString()
+
+// Set the 'id' property at the project level dynamically
+def project = context.testCase.testSuite.project
+project.setPropertyValue("id", idAsString)
+
+// Log the stored ID for verification
+log.info("Stored ID at project level: $idAsString")
+
+// Status code validation
+assert messageExchange.getResponseStatusCode() == 201 : "Status code is not 201"
+
+// Response contains key validation
+assert responseBody.containsKey('id') : "Response does not contain ID"
+
+// Response time validation
+def responseTime = messageExchange.getTimeTaken()
+assert responseTime &lt; 2000 : "Response time is not less than 2000 ms"
+
+// Content-Type validation
+def contentTypeHeader = messageExchange.getResponseHeaders()["Content-Type"]
+if(contentTypeHeader) {
+    contentTypeHeader = contentTypeHeader.toString().toLowerCase()
+    assert contentTypeHeader.contains("application/json") : "Content-Type header is not present or does not contain 'application/json'"
+} else {
+    assert false : "Content-Type header is not present in the response"
+}
+
+// Response key is not null validation
+assert responseBody.id != null : "ID is null in the response"
+
+// Response does not have sensitive information validation
+def responseContent = httpResponse
+assert !responseContent.contains("password") : "Response contains sensitive information (password)"
+</scriptText></con:configuration></con:assertion>
+                    <con:credentials>
+                        <con:authType>No Authorization</con:authType>
+                    </con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+                    <con:jmsPropertyConfig/>
+                    <con:parameters/>
+                </con:restRequest>
+            </con:config>
+            </con:testStep>
+            <con:properties/>
+        </con:testCase>
+        <con:testCase id="5e42cd1b-0fc8-413d-9607-ad7817cf6ac2" failOnError="true" failTestCaseOnErrors="true" keepSession="false" maxResults="0" name="Sample get request" searchProperties="true">
+            <con:settings/>
+        <con:testStep type="groovy" name="Pre-request" id="f7c3b245-e3d2-40b8-8236-b51a30572001">
+            <con:settings/>
+            <con:config>
+                <script>                            // Get the current value of path from environment variables or other sources
+                            def dynamicPathValue = context.expand('${#Project#path}')
+                            // Modify the path value as needed
+                            def storedId = context.testCase.testSuite.project.getPropertyValue("id")
+
+                            // Check if the ID is not null
+                            assert storedId != null : "Stored ID is null or not found"
+
+                            // Set the path for the GET request
+                            def path = "public/v2/users/${storedId}"
+                            // Set the path in environment variables
+                            context.setProperty("path", path)
+                            // Log the updated dynamicPathValue for verification
+                            log.info("Updated dynamicPathValue: $path")
+                            // Get the stored ID from the project level properties
+
+                            // Set the 'path' property at the project level dynamically
+                            def project = context.testCase.testSuite.project
+                            project.setPropertyValue("path", path)
+
+                            // Set Authorization header
+                            def authToken = context.expand('${#Project#token}')
+                            if (authToken) {
+                                def request = testRunner.testCase.testSteps["getRequest"].getHttpRequest()
+                                def headersMap = new com.eviware.soapui.support.types.StringToStringMap()
+                                headersMap.put("Authorization", "Bearer " + authToken.toString())
+                                request.setRequestHeaders(headersMap)
+                                log.info("Authorization header added: Bearer $authToken")
+                            } else {
+                                log.error("Authentication token not available. Unable to set Authorization header.")
+                            }
+
+                            // Set Content-Type header
+                            def contentType = context.expand('${#Project#content-type}')
+                            log.info("Content-Type: $contentType") // Log the content type for verification
+
+                            // Set the request headers map
+                            def request = testRunner.testCase.testSteps["getRequest"].getHttpRequest()
+                            def headersMap = new com.eviware.soapui.support.types.StringToStringMap()
+                            headersMap.put("Content-Type", contentType)
+                            headersMap.put("Authorization", "Bearer " + authToken.toString())
+                            request.setRequestHeaders(headersMap)
+
+                            // Log the headers for verification
+                            log.info("Headers set: $headersMap")
+</script></con:config></con:testStep><con:testStep type="restrequest" name="getRequest" id="92a083c4-4901-41ff-8740-f9d2001b93d1">
+            <con:settings/>
+            <con:config service="" resourcePath="/${#Project#path}" methodName="get" xsi:type="con:RestRequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+                <con:restRequest name="getRequest" id="40cb43fc-3ff7-4bde-b71f-a938d307734b" mediaType="application/json" postQueryString="false">
+                    <con:settings>
+                        <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config">&#13;
+  &lt;con:entry key="Authorization" value="Bearer 759f53345b10478a6fa17daa758f0fecaf62de8beb6c6456f565d28c2fdd3d41"/>&#13;
+  &lt;con:entry key="Content-Type" value="application/json"/>&#13;
+&lt;/xml-fragment>
+                        </con:setting>
+                    </con:settings>
+                    <con:endpoint>${#Project#baseUrl}
+                </con:endpoint>
+                    <con:request/>
+                    <con:originalUri>https://gorest.co.in/public/v2/users</con:originalUri>
+                    <con:credentials>
+                        <con:authType>No Authorization</con:authType>
+                    </con:credentials><con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+                    <con:jmsPropertyConfig/>
+                    <con:parameters/>
+                </con:restRequest>
+            </con:config>
+        </con:testStep>
+        <con:testStep type="groovy" name="validations" id="380689e5-1a4e-4d70-a32e-1d98e2b5efa4">
+            <con:settings/>
+            <con:config><script>// Get the response status code
+def responseStepName = "getRequest"
+def responseTestStep = context.testCase.getTestStepByName(responseStepName)
+def responseStatusCode = responseTestStep?.testRequest?.response?.responseHeaders?.find { it.key == "#status#" }?.value?.toString()
+
+// Extract the status code from the status line
+def statusCode = responseStatusCode?.tokenize()[1]
+
+// Ensure the response status code is "200"
+assert statusCode == "200" : "Status code is not 200"
+
+// Parse the response body if the response step was executed successfully
+if (statusCode) {
+    def httpResponse = responseTestStep.testRequest.response.responseContent
+    def responseBody = new groovy.json.JsonSlurper().parseText(httpResponse)
+    
+    // Convert the ID to a string
+    def idAsString = responseBody.id.toString()
+    
+    // Set the 'id' property at the project level dynamically
+    def project = context.testCase.testSuite.project
+    project.setPropertyValue("id", idAsString)
+    
+    // Log the stored ID for verification
+    log.info("Stored ID at project level: $idAsString")
+    
+    // Response contains key validation
+    assert responseBody.containsKey('id') : "Response does not contain ID"
+    
+    // Extract X-Runtime header value
+    def xRuntime = responseTestStep.testRequest.response.responseHeaders.find { it.key == "x-runtime" }?.value
+    assert xRuntime != null : "X-Runtime header not found in response"
+    
+    // Convert X-Runtime to milliseconds
+    def responseTime = (xRuntime instanceof List) ? (xRuntime.first() as Float * 1000).toLong() : (xRuntime as Float * 1000).toLong() // Assuming X-Runtime is in seconds
+    
+    log.info("Response time: ${responseTime}ms")
+    
+    // Response time validation
+    assert responseTime &lt; 2000 : "Response time is not less than 2000 ms"
+}
+</script></con:config></con:testStep><con:properties/></con:testCase><con:testCase id="9935909e-8296-4ddc-ac07-5bc616566a30" failOnError="true" failTestCaseOnErrors="true" keepSession="false" maxResults="0" name="Paramterized get request" searchProperties="true">
+        <con:settings/>
+        <con:testStep type="groovy" name="Pre-request" id="ac0df00f-53bf-427f-b285-cbcedb6184f6">
+            <con:settings/><con:config><script>def page = 1
+def perPage = 20
+
+// Get the current value of path from environment variables or other sources
+def dynamicPathValue = context.expand('${#Project#path}')
+
+// Set the path for the GET request
+def path = "public/v2/users?page=${page}&amp;per_page=${perPage}"
+// Set the path in environment variables
+context.setProperty("path", path)
+// Log the updated dynamicPathValue for verification
+log.info("Updated dynamicPathValue: $path")
+// Get the stored ID from the project level properties
+
+// Set the 'path' property at the project level dynamically
+def project = context.testCase.testSuite.project
+project.setPropertyValue("path", path)
+
+// Set Authorization header
+def authToken = context.expand('${#Project#token}')
+if (authToken) {
+    def request = testRunner.testCase.testSteps["getRequest"].getHttpRequest()
+    def headersMap = new com.eviware.soapui.support.types.StringToStringMap()
+    headersMap.put("Authorization", "Bearer " + authToken.toString())
+    request.setRequestHeaders(headersMap)
+    log.info("Authorization header added: Bearer $authToken")
+} else {
+    log.error("Authentication token not available. Unable to set Authorization header.")
+}
+
+// Set Content-Type header
+def contentType = context.expand('${#Project#content-type}')
+log.info("Content-Type: $contentType") // Log the content type for verification
+
+// Set the request headers map
+def request = testRunner.testCase.testSteps["getRequest"].getHttpRequest()
+def headersMap = new com.eviware.soapui.support.types.StringToStringMap()
+headersMap.put("Content-Type", contentType)
+headersMap.put("Authorization", "Bearer " + authToken.toString())
+request.setRequestHeaders(headersMap)
+
+// Log the headers for verification
+log.info("Headers set: $headersMap")
+
+</script>
+    </con:config>
+    </con:testStep>
+        <con:testStep type="restrequest" name="getRequest" id="171c458e-4b07-428e-9827-62583eeb4b80">
+            <con:settings/>
+            <con:config service="" resourcePath="/${#Project#path}" methodName="get" xsi:type="con:RestRequestStep" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+                <con:restRequest name="getRequest" id="40cb43fc-3ff7-4bde-b71f-a938d307734b" mediaType="application/json" postQueryString="false">
+                    <con:settings>
+                        <con:setting id="com.eviware.soapui.impl.wsdl.WsdlRequest@request-headers">&lt;xml-fragment xmlns:con="http://eviware.com/soapui/config">&#13;
+  &lt;con:entry key="Authorization" value="Bearer 759f53345b10478a6fa17daa758f0fecaf62de8beb6c6456f565d28c2fdd3d41"/>&#13;
+  &lt;con:entry key="Content-Type" value="application/json"/>&#13;
+&lt;/xml-fragment>
+                        </con:setting>
+                    </con:settings>
+                    <con:endpoint>${#Project#baseUrl}</con:endpoint>
+                    <con:request/>
+                    <con:originalUri>https://gorest.co.in/public/v2/users</con:originalUri>
+                    <con:assertion type="GroovyScriptAssertion" id="212e6d2e-1bdd-4e41-b82e-453dc7354172" name="Script Assertion">
+                        <con:configuration>
+                            <scriptText>def httpResponse = messageExchange.getResponseContent()
+
+// Parse the response body
+def responseBody = new groovy.json.JsonSlurper().parseText(httpResponse)
+
+// Status code validation
+assert messageExchange.getResponseStatusCode() == 200 : "Status code is not 201"
+</scriptText>
+    </con:configuration>
+    </con:assertion>
+        <con:credentials>
+            <con:authType>No Authorization</con:authType>
+        </con:credentials>
+        <con:jmsConfig JMSDeliveryMode="PERSISTENT"/>
+        <con:jmsPropertyConfig/>
+        <con:parameters/>
+    </con:restRequest>
+    </con:config>
+    </con:testStep>
+        <con:properties/>
+    </con:testCase>
+        <con:properties/>
+    </con:testSuite>
+    <con:properties>
+        <con:property>
+            <con:name>baseUrl</con:name>
+            <con:value>https://gorest.co.in</con:value>
+        </con:property>
+        <con:property>
+            <con:name>path</con:name>
+            <con:value>public/v2/users?page=1&amp;per_page=20</con:value>
+        </con:property>
+        <con:property>
+            <con:name>token</con:name>
+            <con:value>759f53345b10478a6fa17daa758f0fecaf62de8beb6c6456f565d28c2fdd3d41</con:value>
+        </con:property>
+        <con:property>
+            <con:name>content-type</con:name>
+            <con:value>application/json</con:value>
+        </con:property>
+        <con:property>
+            <con:name>id</con:name><con:value>6762159</con:value></con:property></con:properties><con:wssContainer/><con:oAuth2ProfileContainer/><con:oAuth1ProfileContainer/></con:soapui-project>

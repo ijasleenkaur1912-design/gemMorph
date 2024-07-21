@@ -1,0 +1,859 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+<hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="testplanname">
+        <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+        </elementProp>
+    </TestPlan>
+    <hashTree>
+
+<ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Thread Group">
+    <intProp name="ThreadGroup.num_threads">1</intProp>
+    <intProp name="ThreadGroup.ramp_time">0</intProp>
+    <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+    <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+    <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+        <stringProp name="LoopController.loops">1</stringProp>
+        <boolProp name="LoopController.continue_forever">false</boolProp>
+    </elementProp>
+</ThreadGroup>
+<hashTree>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="register">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/auth/register</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;fullName&quot;: &quot;Ayushi Gupta&quot;,
+    &quot;emailId&quot;: &quot;ayushi.gupta@geminisolutions.com&quot;,
+    &quot;countryCode&quot;: &quot;+91&quot;,
+    &quot;contactNumber&quot;: &quot;8429258626&quot;,
+    &quot;password&quot;: &quot;Postman@123&quot;,
+    &quot;dateOfBirth&quot;: &quot;20010709&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="login">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/auth/login</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;emailId&quot;: &quot;ayushi.gupta@geminisolutions.com&quot;,
+    &quot;password&quot;: &quot;Postman@123&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="logOut">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/auth/logout</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value"></stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="email verification">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/auth/emailVerification</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;emailId&quot;:&quot;ayushi.gupta@geminisolutions.com&quot;,
+    &quot;emailOtp&quot;:&quot;646464&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="sendEmailToVerify">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/auth/sendEmailToVerify</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="get profile details">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/profile</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="update profile details">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/profile</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;dateOfBirth&quot;: &quot;19890828&quot;,
+    &quot;fullName&quot;: &quot;Prabhjot Kaur&quot;,
+    &quot;emailId&quot;:&quot;prabhjotkaur@gmail.com&quot;,
+    &quot;countryCode&quot;: &quot;+91&quot;,
+    &quot;contactNumber&quot;: &quot;887288051023456&quot;,
+    &quot;gender&quot;: &quot;female&quot;,
+    &quot;address&quot;: &quot;new york&quot;,
+    &quot;heightFeet&quot;: 5,
+    &quot;heightInches&quot;: 0
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="forgot password (step 1)">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/forgotPassword</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;emailId&quot;: &quot;chamola@tanihq.com&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="verify otp (step 2)">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/verifyOtp</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;emailId&quot;: &quot;chamola@tanihq.com&quot;,
+    &quot;otp&quot;: &quot;646464&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="reset password (step 3)">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/resetPassword</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;emailId&quot;: &quot;chamola@tanihq.com&quot;,
+    &quot;otp&quot;: &quot;646464&quot;,
+    &quot;password&quot;: &quot;Testing@123&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="add role">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/addRole</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;role&quot;: &quot;Player&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="past records">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/pastRecords?period=custom&amp;startDate=20231225&amp;endDate=20231226</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="gender list">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/gender/list</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="uploadProfilePic">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/profile/uploadUrl</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;fileName&quot;:&quot;newimage.PNG&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="updatePic">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/profile/updatePic</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;fileName&quot;:&quot;38e76f4a-f6d4-415e-a730-4c647734b1f4.png&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="changePassword">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/changePassword</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+   &quot;oldPassword&quot;:&quot;Postman@123&quot;,
+   &quot;newPassword&quot;:&quot;Postman@321&quot;,
+   &quot;confirmPassword&quot;:&quot;Postman@321&quot;
+}
+</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="averagePastRecords">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/averagePastRecords</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="phone number validator">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/validatePhone?contactNumber=%2B918872880510&amp;countryCode=IR</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="update notification status">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/notificationStatus</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;allowPopUpNotification&quot;: true
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="pushNotification">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/pushNotification</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;userId&quot;: &quot;203b9f06-dfc0-4385-8678-ea3fb6ca49f3&quot;,
+    &quot;videoId&quot;: &quot;cd8a57e1-da0c-43b0-bcf9-c1c69a67372f&quot;,
+    &quot;message&quot;: {
+        &quot;title&quot;: &quot;Video Stream....&quot;,
+        &quot;subtitle&quot;: &quot;this is subtitle&quot;,
+        &quot;body&quot;: &quot;push notifcation  .......&quot;
+    },
+    &quot;isAlert&quot;: true
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="addDevice">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/addDevice</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;deviceId&quot;: &quot;test-stream&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="select modes">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/user/selectModes</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;selectedMode&quot;:&quot;practiceMode&quot;,
+    &quot;selectedParameter&quot;:&quot;FINGER_SPACING&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="videos list">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/practiceMode/videos/list?page=1&amp;pageSize=10</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="getPlayingModes">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/practiceMode/modes</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="practiceVidoes">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/practiceMode/practiceVideos?page=1&amp;pageSize=10</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="analyzeVideo">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/practiceMode/analyzeVideo/c0f4cfb8-c3cb-462b-9f7f-132569a880b4</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="parameter analysis details">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/practiceMode/parameterAnalysisDetails?videoId=668b9cd4-b963-4a28-9b98-0f38b721a801-20240307102619&amp;version=1&amp;parameter=TRAJECTORY&amp;cycleNumber=1</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="analyzeVideoResult">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/practiceMode/analyzeVideoResult/c0f4cfb8-c3cb-462b-9f7f-132569a880b4</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="setPracticedStep">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/practiceMode/setPracticedStep</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">POST</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{
+    &quot;stepId&quot;:&quot;d7fa0804-6c12-4c22-8620-f524ca5756ad&quot;
+}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>
+
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="getEventList">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/event/list?page=1&amp;pageSize=2&amp;lastEvaluatedKey=</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="trending blogs">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/event/trendingBlogs</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="getEventListById">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/event/list/1657cca5-e851-49f6-9409-5dac8a06ae39</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="get Carousel">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/event/getCarousel</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="match mode video list">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/matchMode/matchModeVideoList?page=2&amp;pageSize=5&amp;lastEvaluatedKey=</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="parameter analysis details">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/matchMode/parameterAnalysisDetails?videoId=668b9cd4-b963-4a28-9b98-0f38b721a801-20240307102619&amp;cycleNumber=1&amp;version=1&amp;parameter=TRAJECTORY</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="analyze video">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/matchMode/analyzeVideo/0abf5ce0-8d15-4a27-854f-f2bdc3201dd7</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="sessionOverviewResult">
+    <stringProp name="HTTPSampler.domain">uat.eapi-spa.com</stringProp>
+    <stringProp name="HTTPSampler.protocol">https</stringProp>
+    <stringProp name="HTTPSampler.path">/matchMode/sessionOverview/960a7ab7-d845-4396-9046-be31f4d80d33</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="analyze match result">
+    <stringProp name="HTTPSampler.domain">localhost:3000</stringProp>
+    <stringProp name="HTTPSampler.protocol">http</stringProp>
+    <stringProp name="HTTPSampler.path">/dev/analyzeMatchResult/0abf5ce0-8d15-4a27-854f-f2bdc3201dd7</stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="notificationCron">
+    <stringProp name="HTTPSampler.domain"></stringProp>
+    <stringProp name="HTTPSampler.protocol"></stringProp>
+    <stringProp name="HTTPSampler.path"></stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="practiceReminderCron">
+    <stringProp name="HTTPSampler.domain"></stringProp>
+    <stringProp name="HTTPSampler.protocol"></stringProp>
+    <stringProp name="HTTPSampler.path"></stringProp>
+    <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+    <stringProp name="HTTPSampler.method">GET</stringProp>
+    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+    <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+    <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+    </elementProp>
+</HTTPSamplerProxy>
+
+
+<hashTree/>
+<ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+<boolProp name="ResultCollector.error_logging">false</boolProp>
+<objProp>
+    <name>saveConfig</name>
+    <value class="SampleSaveConfiguration">
+        <time>true</time>
+        <latency>true</latency>
+        <timestamp>true</timestamp>
+        <success>true</success>
+        <label>true</label>
+        <code>true</code>
+        <message>true</message>
+        <threadName>true</threadName>
+        <dataType>true</dataType>
+        <encoding>false</encoding>
+        <assertions>true</assertions>
+        <subresults>true</subresults>
+        <responseData>false</responseData>
+        <samplerData>false</samplerData>
+        <xml>false</xml>
+        <fieldNames>true</fieldNames>
+        <responseHeaders>false</responseHeaders>
+        <requestHeaders>false</requestHeaders>
+        <responseDataOnError>false</responseDataOnError>
+        <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+        <assertionsResultsToSave>0</assertionsResultsToSave>
+        <bytes>true</bytes>
+        <sentBytes>true</sentBytes>
+        <url>true</url>
+        <threadCounts>true</threadCounts>
+        <idleTime>true</idleTime>
+        <connectTime>true</connectTime>
+    </value>
+</objProp>
+<stringProp name="filename"></stringProp>
+</ResultCollector>
+<hashTree/>
+</hashTree>
+        </hashTree>
+        </hashTree>
+        </jmeterTestPlan>

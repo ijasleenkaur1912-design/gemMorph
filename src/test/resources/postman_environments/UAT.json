@@ -1,0 +1,57 @@
+{
+	"id": "6fa01a91-e1eb-41da-a572-4b0f6de4fe5f",
+	"name": "UAT Domain",
+	"values": [
+		{
+			"key": "authToken",
+			"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXNzaW9uIjp7InVzZXJJZCI6IjRjNzRhYzk4LThlYWQtNDYzNi1hY2I5LTRmNGZlYjkzMjQ5OCJ9LCJpYXQiOjE3MDA4MTQxODMsImV4cCI6MTcwMDkwMDU4M30.dyIAMg-M_ewaFyc-u596n1PR8VvplfRsEqvM7EU73dw",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "authServiceBaseURL",
+			"value": "https://uat.eapi-spa.com/auth",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "userServiceBaseURL",
+			"value": "https://uat.eapi-spa.com/user",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "practiceModeServiceBaseURL",
+			"value": "https://uat.eapi-spa.com/practiceMode",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "eventServiceBaseURL",
+			"value": "https://uat.eapi-spa.com/event",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "matchModeServiceBaseURL",
+			"value": "https://uat.eapi-spa.com/matchMode",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "variable_key",
+			"value": "",
+			"type": "any",
+			"enabled": true
+		},
+		{
+			"key": "authtoken",
+			"value": "",
+			"type": "any",
+			"enabled": true
+		}
+	],
+	"_postman_variable_scope": "environment",
+	"_postman_exported_at": "2023-12-29T11:49:21.269Z",
+	"_postman_exported_using": "Postman/10.21.9"
+}

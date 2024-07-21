@@ -1,0 +1,533 @@
+openapi: 3.0.3
+info:
+  title: Gemini Mock APIs
+  description: |-
+    This is a set of Mock APIs based on the OpenAPI 3.0 specification.
+    
+    Some useful links:
+    - [The Mock API repository](https://github.com/gem-sparshsondhi/gem-mock-rest-apis)
+  version: 1.0.1
+servers:
+  - url: http://localhost:8000/
+tags:
+  - name: Users
+    description: Everything about your Users
+paths:
+  /tokengen:
+    get:
+      tags:
+        - Users
+      summary: Generate Authentication Token
+      description: Generate an Authentication Token for a user based on their username
+      operationId: authorizeUser
+      parameters:
+        - name: username
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 30
+          example: TestUser
+        - name: token_valid
+          in: header
+          required: true
+          schema:
+            type: boolean
+            enum: [
+              true,
+              false
+            ]
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSchema'
+        '400':
+          description: Failed operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/400errorSchema'
+  /users:
+    get:
+      tags:
+        - Users
+      summary: Get All users
+      description: Get All user details
+      operationId: getAllUsers
+      parameters:
+        - name: token
+          in: header
+          description: Authorization Token
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: successful operation
+          headers:
+            user-id:
+              description: User ID of the newly created User
+              schema:
+                type: string
+        '400':
+          description: unsuccessful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/400errorSchema'
+        '415':
+          description: unsupported content-type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/415errorSchema'
+    post:
+      tags:
+        - Users
+      summary: Create User
+      description: Create a user
+      operationId: createUser
+      parameters:
+        - name: token
+          in: header
+          description: Authorization Token
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: Details of the user to be added
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                -  $ref: '#/components/schemas/CreateUserFullSchema'
+                -  $ref: '#/components/schemas/CreateUserPartialSchema'
+      responses:
+        '200':
+          description: successful operation
+          headers:
+            user-id:
+              description: User ID of the newly created User
+              schema:
+                type: string
+        '400':
+          description: unsuccessful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/400errorSchema'
+        '415':
+          description: unsupported content-type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/415errorSchema'
+  /users/{userId}:
+    get:
+      tags:
+        - Users
+      summary: Fetch Specific User Data
+      description: Fetch Data of a specified user
+      operationId: fetchUserById
+      parameters:
+        - name: userId
+          in: path
+          description: User ID to fetch
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 3
+        - name: token
+          in: header
+          description: Auth Token
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: successful operation
+          headers:
+            Demo_Header:
+              description: A demo header for dynamic change demonstration
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -  $ref: '#/components/schemas/GetUserFullSchema'
+                  -  $ref: '#/components/schemas/GetUserPartialSchema'
+        '400':
+          description: unsuccessful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/400errorSchema'
+components:
+  schemas:
+    AuthSchema:
+      description: Schema of the response from the Authentication service for a successful call
+      type: object
+      properties:
+        Token:
+          type: string
+      required: [
+        Token
+      ]
+    CreateUserFullSchema:
+      description: Schema of request body to create user with Full Data
+      type: object
+      properties:
+        username:
+          type: string
+          example: John.Doe
+          minLength: 3
+          maxLength: 50
+        email:
+          type: string
+          example: John.Doe@testmail.com
+        password:
+          type: string
+          example: dummyPassword
+        firstName:
+          type: string
+          example: John
+        lastName:
+          type: string
+          example: Doe
+        age:
+          type: integer
+          example: 30
+          minimum: 18
+          maximum: 80
+          exclusiveMaximum: true
+          exclusiveMinimum: true
+        address:
+          type: object
+          properties:
+            street:
+              type: string
+              example: Broadway
+            suite:
+              type: string
+              example: Suite 123
+              minLength: 3
+              maxLength: 50
+            city:
+              type: string
+              example: Washington
+              enum: [
+                Washington,
+                New York
+              ]
+            zipcode:
+              type: string
+              example: 12345-67890
+              minLength: 3
+              maxLength: 10
+              pattern: ^[0-9]{5}-[0-9]{5}$
+            geo:
+              type: object
+              properties:
+                lat:
+                  type: number
+                  example: 60.99
+                  minimum: -90
+                  maximum: 90
+                  exclusiveMaximum: true
+                  exclusiveMinimum: true
+                lng:
+                  type: number
+                  example: -30.99
+                  minimum: -180
+                  maximum: 180
+              required: [
+                lat
+                  lng
+              ]
+          required: [
+            street
+              suite
+              city
+              zipcode
+              geo
+          ]
+      required: [
+        username
+          email
+          password
+          firstName
+          lastName
+          age
+          address
+      ]
+    CreateUserPartialSchema:
+      description: Schema of request body to create user with Partial Data
+      type: object
+      properties:
+        username:
+          type: string
+          example: John.Doe
+        email:
+          type: string
+          example: John.Doe@testmail.com
+        password:
+          type: string
+          example: dummyPassword
+      required: [
+        username
+          email
+          password
+      ]
+    GetUserFullSchema:
+      description: Schema of Fetch API response if a user has Full data
+      type: object
+      properties:
+        username:
+          type: string
+          example: John.Doe
+        email:
+          type: string
+          example: John.Doe@testmail.com
+        password:
+          type: string
+          example: dummyPassword
+        firstName:
+          type: string
+          example: John
+        lastName:
+          type: string
+          example: Doe
+        age:
+          type: integer
+          example: 30
+        address:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            street:
+              type: string
+              example: Broadway
+            suite:
+              type: string
+              example: Suite 123
+            city:
+              type: string
+              example: Washington
+            zipcode:
+              type: string
+              example: 12345-67890
+            geo:
+              type: object
+              properties:
+                id:
+                  type: integer
+                  example: 1
+                lat:
+                  type: string
+                  example: 60.99
+                lng:
+                  type: string
+                  example: -30.99
+              required: [
+                id
+                  lat
+                  lng
+              ]
+          required: [
+            id
+              street
+              suite
+              city
+              zipcode
+              geo
+          ]
+        _links:
+          type: object
+          properties:
+            Edit User:
+              type: object
+              properties:
+                href:
+                  type: string
+                  example: http://localhost:8000/users/2
+              required: [
+                href
+              ]
+            Update User:
+              type: object
+              properties:
+                href:
+                  type: string
+                  example: http://localhost:8000/users/2
+              required: [
+                href
+              ]
+            Get User Address:
+              type: object
+              properties:
+                href:
+                  type: string
+                  example: http://localhost:8000/users/2/address
+              required: [
+                href
+              ]
+            Delete User:
+              type: object
+              properties:
+                href:
+                  type: string
+                  example: http://localhost:8000/users/2
+              required: [
+                href
+              ]
+          required: [
+            Edit User
+              Update User
+              Get User Address
+              Delete User
+          ]
+      required: [
+        username
+          email
+          password
+          firstName
+          lastName
+          age
+          address
+          _links
+      ]
+    GetUserPartialSchema:
+      description: Schema of Fetch API response if a user has Partial data
+      type: object
+      properties:
+        username:
+          type: string
+          example: John.Doe
+        email:
+          type: string
+          example: John.Doe@testmail.com
+        password:
+          type: string
+          example: dummyPassword
+        _links:
+          type: object
+          properties:
+            Edit User:
+              type: object
+              properties:
+                href:
+                  type: string
+                  example: http://localhost:8000/users/2
+              required: [
+                href
+              ]
+            Update User:
+              type: object
+              properties:
+                href:
+                  type: string
+                  example: http://localhost:8000/users/2
+              required: [
+                href
+              ]
+            Get User Address:
+              type: object
+              properties:
+                href:
+                  type: string
+                  example: http://localhost:8000/users/2/address
+              required: [
+                href
+              ]
+            Delete User:
+              type: object
+              properties:
+                href:
+                  type: string
+                  example: http://localhost:8000/users/2
+              required: [
+                href
+              ]
+          required: [
+            Edit User
+              Update User
+              Get User Address
+              Delete User
+          ]
+      required: [
+        username
+          email
+          password
+          _links
+      ]
+    400errorSchema:
+      description: Standard error response schema
+      type: object
+      properties:
+        timestamp:
+          type: string
+          example: 2024-06-19T14:22:19.761+00:00
+        status:
+          type: integer
+          example: 400
+          minLength: 3
+          maxLength: 3
+        error:
+          type: string
+          example: Bad Request
+        trace:
+          type: string
+        message:
+          type: string
+          example: Required header 'header' is not present.
+        path:
+          type: string
+          example: /users
+      required: [
+        timestamp,
+        status,
+        error,
+        trace,
+        message,
+        path
+      ]
+    415errorSchema:
+      description: Standard error response schema
+      type: object
+      properties:
+        timestamp:
+          type: string
+          example: 2024-06-19T14:22:19.761+00:00
+        status:
+          type: integer
+          example: 415
+        error:
+          type: string
+          example: Unsupported Media Type
+        trace:
+          type: string
+        message:
+          type: string
+          example: Content-Type 'application/octet-stream' is not supported.
+        path:
+          type: string
+          example: /users
+      required: [
+        timestamp,
+        status,
+        error,
+        trace,
+        message,
+        path
+      ]

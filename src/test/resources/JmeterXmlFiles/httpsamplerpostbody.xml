@@ -1,0 +1,8 @@
+<collectionProp name="Arguments.arguments">
+    <elementProp name="" elementType="HTTPArgument">
+        <boolProp name="HTTPArgument.always_encode">false</boolProp>
+        <stringProp name="Argument.name"></stringProp>
+        <stringProp name="Argument.value">{REQUEST_BODY}</stringProp>
+        <stringProp name="Argument.metadata">=</stringProp>
+    </elementProp>
+</collectionProp>

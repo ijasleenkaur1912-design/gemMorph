@@ -1,0 +1,38 @@
+[
+  {
+    "Test Case ID": "TC01",
+    "API Endpoint": "/api/v1/users",
+    "HTTP Method": "GET",
+    "Headers": "Authorization: Bearer {{token}}",
+    "Request Body": "",
+    "Expected Status": 200.0,
+    "Expected Response Body": "{\"status\":\"success\",\"data\":[]}"
+  },
+  {
+    "Test Case ID": "TC02",
+    "API Endpoint": "/api/v1/users",
+    "HTTP Method": "POST",
+    "Headers": "Content-Type: application/json",
+    "Request Body": "{\"name\":\"John Doe\",\"email\":\"john@example.com\"}",
+    "Expected Status": 201.0,
+    "Expected Response Body": "{\"status\":\"success\",\"data\":{\"id\":1}}"
+  },
+  {
+    "Test Case ID": "TC03",
+    "API Endpoint": "/api/v1/users/1",
+    "HTTP Method": "PUT",
+    "Headers": "Content-Type: application/json",
+    "Request Body": "{\"name\":\"John Smith\"}",
+    "Expected Status": 200.0,
+    "Expected Response Body": "{\"status\":\"success\",\"data\":{\"id\":1}}"
+  },
+  {
+    "Test Case ID": "TC04",
+    "API Endpoint": "/api/v1/users/1",
+    "HTTP Method": "DELETE",
+    "Headers": "Authorization: Bearer {{token}}",
+    "Request Body": "",
+    "Expected Status": 204.0,
+    "Expected Response Body": ""
+  }
+]

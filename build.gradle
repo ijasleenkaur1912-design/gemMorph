@@ -1,0 +1,92 @@
+buildscript {
+    project.ext {
+        serenityVersion = '2.3.12'
+    }
+    repositories {
+        mavenCentral()
+        jcenter()
+    }
+    dependencies {
+        classpath('net.serenity-bdd:serenity-gradle-plugin:' + serenityVersion)
+    }
+}
+
+defaultTasks 'clean','test','aggregate'
+
+apply plugin: 'java'
+apply plugin: 'idea'
+apply plugin: 'net.serenity-bdd.aggregator'
+apply plugin: 'application'
+
+group 'org.orangehrmdemo'                       //set according to your group name
+version '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+sourceCompatibility = 11                        //add according to your project SDK
+targetCompatibility = 11                       //add according to your project SDK
+
+ext {
+    slf4jVersion = '2.0.1'
+    serenityCoreVersion = '3.3.4'
+    junitVersion = '4.13.2'
+    assertJVersion = '3.23.1'
+    logbackVersion = '1.2.3'
+    restAssuredVersion = '5.2.0'
+    jsonVersion = '20220320'
+}
+
+dependencies {
+    testImplementation "net.serenity-bdd:serenity-core:${serenityCoreVersion}",
+            "net.serenity-bdd:serenity-junit:${serenityCoreVersion}",
+            "net.serenity-bdd:serenity-rest-assured:${serenityCoreVersion}",
+            "net.serenity-bdd:serenity-cucumber:${serenityCoreVersion}",
+            "org.json:json:${jsonVersion}",
+            "org.slf4j:slf4j-simple:${slf4jVersion}",
+            'com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.14.2',
+            'io.rest-assured:json-schema-validator:5.3.0',
+            'com.jayway.jsonpath:json-path:2.7.0'
+
+    implementation group: 'com.gemecosystem.gemjar', name: 'gemjar-core', version: '1.2.9.1'
+    implementation "net.serenity-bdd:serenity-core:${serenityCoreVersion}",
+            "net.serenity-bdd:serenity-junit:${serenityCoreVersion}",
+            "net.serenity-bdd:serenity-screenplay:${serenityCoreVersion}",
+            "net.serenity-bdd:serenity-screenplay-rest:${serenityCoreVersion}",
+            "net.serenity-bdd:serenity-rest-assured:${serenityCoreVersion}",
+            "io.rest-assured:rest-assured:${restAssuredVersion}",
+            "org.json:json:${jsonVersion}",
+            "junit:junit:${junitVersion}",
+            "org.assertj:assertj-core:${assertJVersion}",
+            "org.slf4j:slf4j-simple:${slf4jVersion}",
+            "net.serenity-bdd:serenity-cucumber:${serenityCoreVersion}"
+    implementation group: 'com.google.code.javaparser', name: 'javaparser', version: '1.0.9'
+    implementation group: 'commons-cli', name: 'commons-cli', version: '1.5.0'
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.15.0'
+    implementation 'org.apache.poi:poi:5.2.2'
+    implementation 'org.apache.poi:poi-ooxml:5.2.2'
+
+    implementation 'net.serenity-bdd:serenity-core:2.7.7'
+    implementation 'io.rest-assured:rest-assured:4.4.0'
+    implementation 'log4j:log4j:1.2.17'
+
+
+
+}
+task runCodeGenerator(type: JavaExec) {
+    main = 'pog.pageobjectgenerator.CodeGeneratorRunner'
+    classpath = sourceSets.test.runtimeClasspath
+}
+
+test {
+    systemProperty "cucumber.filter.tags", System.getProperty("cucumber.filter.tags")
+    filter {
+    //    includeTestsMatching "*.testRunner"                   //Set to your Cucumber Runner directory/Package
+    }
+    systemProperties System.getProperties()
+}
+
+gradle.startParameter.continueOnFailure = true
+
+test.finalizedBy(aggregate)

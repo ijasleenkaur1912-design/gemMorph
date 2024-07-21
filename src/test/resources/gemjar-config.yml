@@ -1,0 +1,14 @@
+jewel_user: gem-jasleen
+jewel_bridge_token: 5f86afb0-8b31-4f06-8e1b-bb1b3f393ea91706860751348
+environment: prod
+project_name: Postman
+report_name: Report
+tags: ''
+scenario: ''
+feature: src/test/resources/features
+glue_code: com.gemini.postman.stepdefinitions
+browser_timeout: 100
+email_report: n
+email_to: [
+]
+enter_point: https://apis.gemecosystem.com/gemEcosystemDashboard/v1/enter-point
