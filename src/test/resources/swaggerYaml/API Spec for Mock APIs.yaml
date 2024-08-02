@@ -108,7 +108,7 @@ paths:
                 -  $ref: '#/components/schemas/CreateUserFullSchema'
                 -  $ref: '#/components/schemas/CreateUserPartialSchema'
       responses:
-        '200':
+        '201':
           description: successful operation
           headers:
             user-id:
@@ -193,6 +193,7 @@ components:
           maxLength: 50
         email:
           type: string
+          format: email
           example: John.Doe@testmail.com
         password:
           type: string
@@ -278,6 +279,7 @@ components:
           example: John.Doe
         email:
           type: string
+          format: email
           example: John.Doe@testmail.com
         password:
           type: string
@@ -296,6 +298,7 @@ components:
           example: John.Doe
         email:
           type: string
+          format: email
           example: John.Doe@testmail.com
         password:
           type: string
@@ -416,6 +419,7 @@ components:
           example: John.Doe
         email:
           type: string
+          format: email
           example: John.Doe@testmail.com
         password:
           type: string

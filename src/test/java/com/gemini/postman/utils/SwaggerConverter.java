@@ -69,18 +69,19 @@ public class SwaggerConverter extends GenericFunctions{
             while (methodNames.hasNext()) {
                 String methodName = methodNames.next();
                 JsonNode methodNode = pathNode.path(methodName);
-                JsonNode tokenParam = methodNode.get("parameters");
-                for(int i=0;i<tokenParam.size();i++)
-                {
-                    if(tokenParam.get(i).get("name").asText().equalsIgnoreCase("token"))
-                    {
-                        hasToken=true;
-                        break;
+                if(methodNode.has("parameters")) {
+                    JsonNode tokenParam = methodNode.get("parameters");
+                    for (int i = 0; i < tokenParam.size(); i++) {
+                        if (tokenParam.get(i).get("name").asText().equalsIgnoreCase("token")) {
+                            hasToken = true;
+                            break;
+                        }
                     }
                 }
-                writeToSerenityConf(System.getProperty("environment"), "base_uri", serverUrl);
-                writeToSerenityConf(System.getProperty("environment"), methodNode.get("operationId").asText() + "_base_path", path);
-                parserForResponse(jsonSpec, methodNode, methodName);
+                    writeToSerenityConf(System.getProperty("environment"), "base_uri", serverUrl);
+                    writeToSerenityConf(System.getProperty("environment"), methodNode.get("operationId").asText() + "_base_path", path);
+                    parserForResponse(jsonSpec, methodNode, methodName);
+
             }
         }
     }
@@ -206,6 +207,11 @@ public class SwaggerConverter extends GenericFunctions{
                                         generateNegative(methodNode, key, methodName);
                                     }
                                 }
+                                if(properties.getProperty("type").equalsIgnoreCase("true")) {
+                                    if (key.contains(schemaName) && key.contains("changed")) {
+                                        generateNegative(methodNode, key, methodName);
+                                    }
+                                }
                                 if(properties.getProperty("format").equalsIgnoreCase("email")) {
                                  if (key.contains(schemaName) && key.contains("_as_email")) {
                                         generateNegative(methodNode, key, methodName);
@@ -223,7 +229,7 @@ public class SwaggerConverter extends GenericFunctions{
     private static void generatePositive(JsonNode methodNode, String schemaName,String methodName) {
         System.out.println("positive"+schemaName);
 
-        GenerateFeatureFile.addText("\n\t  Scenario: " + methodNode.path("summary").asText() + " - Response 200 for "+schemaName+"\n");
+        GenerateFeatureFile.addText("\n\t  Scenario: " + methodNode.path("summary").asText() + " - Response 201 for "+schemaName+"\n");
         GenerateFeatureFile.addText("\t    Given user sets \"base_uri\" as base uri\n");
         GenerateFeatureFile.addText("\t    And user sets \"" + methodNode.get("operationId").asText() + "_base_path\" as base path\n");
         GenerateFeatureFile.addText("\t    And user sets request body for " + "\"" + schemaName + "\"" + "\n");
@@ -235,7 +241,7 @@ public class SwaggerConverter extends GenericFunctions{
         }
 
            GenerateFeatureFile.addText("\t    When user hits \"" + methodName + "\" request\n");
-        GenerateFeatureFile.addText("\t    Then user verifies 200 is the response code\n");
+        GenerateFeatureFile.addText("\t    Then user verifies 201 is the response code\n");
         //    GenerateFeatureFile.addText("\t    And user verifies \"" + responseDetails.path("description").asText() + "\" is the response message\n");
     }
 
@@ -484,16 +490,22 @@ public class SwaggerConverter extends GenericFunctions{
             Map.Entry<String, JsonNode> propertyEntry = propertiesIterator.next();
             String propertyName = propertyEntry.getKey();
             JsonNode propertyNode = propertyEntry.getValue();
-
-            if(propertyName.equalsIgnoreCase("email"))
-            {
-                System.out.println("email found -->"+propertyNode);
-                createModifiedBodies(bodyNode, schemaName + "_invalid_as_" + propertyName, propertyName, "invalid_as_" + propertyName);
-                createModifiedBodies(bodyNode, schemaName + "_empty_as_" + propertyName, propertyName, "empty_as_" + propertyName);
-                createModifiedBodies(bodyNode, schemaName + "_null_as_" + propertyName, propertyName, "null_as_" + propertyName);
-                createModifiedBodies(bodyNode, schemaName + "_number_as_" + propertyName, propertyName, "number_as_" + propertyName);
-                createModifiedBodies(bodyNode, schemaName + "_boolean_as_" + propertyName, propertyName, "boolean_as_" + propertyName);
-                createModifiedBodies(bodyNode, schemaName + "_long_as_"+propertyName+"_address", propertyName, "long_as_"+propertyName+"_address");
+            Iterator<Map.Entry<String, JsonNode>> attributesIterator = propertyNode.fields();
+            while (attributesIterator.hasNext()) {
+                Map.Entry<String, JsonNode> attributeEntry = attributesIterator.next();
+                String attributeName = attributeEntry.getKey();
+                JsonNode attributeValue = attributeEntry.getValue();
+                if(attributeName.equalsIgnoreCase("format")) {
+                    if (attributeValue.asText().equalsIgnoreCase("email")) {
+                        System.out.println("email found -->" + propertyNode);
+                        createModifiedBodies(bodyNode, schemaName + "_invalid_as_" + propertyName, propertyName, "invalid_as_" + propertyName);
+                        createModifiedBodies(bodyNode, schemaName + "_empty_as_" + propertyName, propertyName, "empty_as_" + propertyName);
+                        createModifiedBodies(bodyNode, schemaName + "_null_as_" + propertyName, propertyName, "null_as_" + propertyName);
+                        createModifiedBodies(bodyNode, schemaName + "_number_as_" + propertyName, propertyName, "number_as_" + propertyName);
+                        createModifiedBodies(bodyNode, schemaName + "_boolean_as_" + propertyName, propertyName, "boolean_as_" + propertyName);
+                        createModifiedBodies(bodyNode, schemaName + "_long_as_" + propertyName + "_address", propertyName, "long_as_" + propertyName + "_address");
+                    }
+                }
             }
         }
     }
@@ -547,6 +559,8 @@ public class SwaggerConverter extends GenericFunctions{
         JSONObject schemaParams = new JSONObject(obj).getJSONObject("components").getJSONObject("schemas");
 
         GenericFunctions.schemaParams = schemaParams;
+        GenericFunctions.schemaLimitations = new HashMap<>();
+        GenericFunctions.dataTypesForSchema = new HashMap<>();
         genericFunctions.scanSchemaForLimitations(schemaParams.getJSONObject(schemaName), "$.",false);
 
         genericFunctions.generatePositiveCaseData(schemaName);
@@ -560,12 +574,9 @@ public class SwaggerConverter extends GenericFunctions{
             genericFunctions.generateRequestBodiesWithCornerCaseValues(schemaName);
         }
 
-        GenericFunctions.schemaParams = schemaParams;
-        GenericFunctions.schemaLimitations = new HashMap<>();
-        GenericFunctions.dataTypesForSchema = new HashMap<>();
-
-        genericFunctions.generateRequestBodiesWithImproperDataTypes(schemaName);
-
+        if(properties.getProperty("type").equalsIgnoreCase("true")) {
+            genericFunctions.generateRequestBodiesWithImproperDataTypes(schemaName);
+        }
 
     }
 
@@ -591,6 +602,8 @@ public class SwaggerConverter extends GenericFunctions{
         JSONObject schemaParams = new JSONObject(obj).getJSONObject("components").getJSONObject("schemas");
 
         GenericFunctions.schemaParams = schemaParams;
+        GenericFunctions.schemaLimitations = new HashMap<>();
+        GenericFunctions.dataTypesForSchema = new HashMap<>();
         genericFunctions.scanSchemaForLimitations(schemaParams.getJSONObject(schemaName), "$.",false);
 
         parseJsonFileAndStore(directory+"requestbodies/"+jsonFileName);
@@ -605,9 +618,6 @@ public class SwaggerConverter extends GenericFunctions{
         }
 
         if(properties.getProperty("type").equalsIgnoreCase("true")) {
-            GenericFunctions.schemaParams = schemaParams;
-            GenericFunctions.schemaLimitations = new HashMap<>();
-            GenericFunctions.dataTypesForSchema = new HashMap<>();
 
             genericFunctions.generateRequestBodiesWithImproperDataTypes(schemaName);
         }

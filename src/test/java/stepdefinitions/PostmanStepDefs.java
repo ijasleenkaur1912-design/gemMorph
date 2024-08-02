@@ -48,7 +48,7 @@ public class PostmanStepDefs {
 
     private RequestSpecification request = SerenityRest.given();
     private Response response;
-    public static String filePath = "C:\\Users\\jasleen.multani\\Downloads\\postman\\PostmanToRestAssuredConvertor\\src\\test\\resources\\payload\\payload.json";
+    public static String filePath = "C:\\Users\\jasleen.multani\\Downloads\\GemMorph\\poc-gemmorph-master\\src\\test\\resources\\requestbodies\\integ_data.json";
 
     @BeforeScenario
     public void resetRequest()

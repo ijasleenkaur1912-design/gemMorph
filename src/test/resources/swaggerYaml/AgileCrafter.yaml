@@ -1,0 +1,2114 @@
+openapi: 3.0.1
+info:
+  title: ProjectManager
+servers:
+  - url: "/gemEcosystemProject"
+    description: API for managing project resources
+security:
+  - bearerAuth: []
+paths:
+  "/v2/project":
+    get:
+      tags:
+        - project-controller
+      summary: getProjects
+      description: Returns project(s) list.
+      operationId: getProjectDetails
+      parameters:
+        - name: pageNo
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: key
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Projects fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+    put:
+      tags:
+        - project-controller
+      summary: updateProject
+      description: Update project.
+      operationId: updateProject
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ProjectDto"
+        required: true
+      responses:
+        '200':
+          description: Project updated successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+    post:
+      tags:
+        - project-controller
+      summary: create project
+      description: Creates a project.
+      operationId: createProjectV2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ProjectDto"
+        required: true
+      responses:
+        '201':
+          description: Project created successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+    delete:
+      tags:
+        - project-controller
+      summary: deletesProject
+      description: Temporary deletes project.
+      operationId: temporaryDelete
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Project deleted successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/update":
+    put:
+      tags:
+        - project-controller
+      summary: updateProjects
+      description: Project update with pid.
+      operationId: updateProjectWithPid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ProjectDto"
+        required: true
+      responses:
+        '200':
+          description: Project request updated successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/update":
+    put:
+      tags:
+        - project-role-controller
+      summary: updateProjectRole
+      description: Return a project role after update.
+      operationId: updateProjectRole
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ProjectRoleDto"
+        required: true
+      responses:
+        '200':
+          description: Project role updated successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/status":
+    put:
+      tags:
+        - mom-sheet-controller
+      operationId: updateStatus
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: string
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+    post:
+      tags:
+        - mom-sheet-controller
+      operationId: postStatus
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: string
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/standup":
+    get:
+      tags:
+        - stand-up-controller
+      operationId: getStandUpDetails
+      parameters:
+        - name: id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: pageNo
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+    put:
+      tags:
+        - stand-up-controller
+      operationId: updateStandUp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/StandUp"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+    post:
+      tags:
+        - stand-up-controller
+      operationId: createStandUp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/StandUpDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+    delete:
+      tags:
+        - stand-up-controller
+      operationId: deleteStandUp
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/project/request/update":
+    put:
+      tags:
+        - project-request-controller
+      summary: updateProjectRequest
+      description: Project request update.
+      operationId: updateProjectRequest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ProjectRequestDto"
+        required: true
+      responses:
+        '200':
+          description: Project request updated successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/clarity":
+    get:
+      tags:
+        - clarity-controller
+      operationId: getClarity
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+    put:
+      tags:
+        - clarity-controller
+      operationId: updateClarity
+      parameters:
+        - name: clarityId
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ClarityDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+    post:
+      tags:
+        - clarity-controller
+      operationId: createClarity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ClarityDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+    delete:
+      tags:
+        - clarity-controller
+      operationId: deleteClarity
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/clarity/sheet":
+    get:
+      tags:
+        - clarity-sheet-controller
+      operationId: getClarity_1
+      parameters:
+        - name: clarityId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+    put:
+      tags:
+        - clarity-sheet-controller
+      operationId: updateClaritySheet
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: weekCount
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ClaritySheetDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/clarity/approval":
+    get:
+      tags:
+        - clarity-approval-controller
+      operationId: getClarityApprovalScreen
+      parameters:
+        - name: clarityId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+    put:
+      tags:
+        - clarity-approval-controller
+      operationId: putClarityApproval
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ApprovalDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v2/project/role/request":
+    post:
+      tags:
+        - project-role-controller
+      summary: projectRequestAccess
+      description: Project request access send request
+      operationId: projectRequestAccess
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/ProjectAccessRequest"
+        required: true
+      responses:
+        '200':
+          description: Project request access send successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/request/decline":
+    post:
+      tags:
+        - project-role-controller
+      summary: rejectProjectAccessRequest
+      description: Sends a mail for reject project access request.
+      operationId: rejectProjectAccessRequest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/RemoveAccessRequest"
+        required: true
+      responses:
+        '200':
+          description: Reject request sent successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/remove":
+    post:
+      tags:
+        - project-role-controller
+      summary: removeProjectAccessRequest
+      description: Remove project access request.
+      operationId: removeProjectAccess
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/RemoveAccessRequest"
+        required: true
+      responses:
+        '200':
+          description: Remove project access request successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/change":
+    post:
+      tags:
+        - project-role-controller
+      summary: changeProjectAccess
+      description: Project access update request.
+      operationId: changeProjectAccess
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/ChangeProjectAccessRequest"
+        required: true
+      responses:
+        '200':
+          description: Project access updated successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/add/user":
+    post:
+      tags:
+        - project-role-controller
+      summary: addUser
+      description: User added in project.
+      operationId: addUserInProject
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/ProjectAccessApproveRequest"
+        required: true
+      responses:
+        '200':
+          description: Users added successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/accept":
+    post:
+      tags:
+        - project-role-controller
+      summary: acceptAccessRequest
+      description: Project accept request access send request
+      operationId: acceptRequest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/ProjectAccessApproveRequest"
+        required: true
+      responses:
+        '200':
+          description: Project accept request access send successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/worklog/reminder":
+    post:
+      tags:
+        - mom-sheet-controller
+      operationId: reminder
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/standup/leave":
+    post:
+      tags:
+        - stand-up-controller
+      operationId: postUsersOnLeave
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/OnLeaveUserDto"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/project/role":
+    get:
+      tags:
+        - project-role-controller
+      summary: getProjectRole
+      description: Return a list of project roles
+      operationId: getProjectsRoles
+      parameters:
+        - name: pid
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Projects fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+    post:
+      tags:
+        - project-role-controller
+      summary: postProjectRoles
+      description: Return and creates project role.
+      operationId: createProjectRole
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ProjectRoleDto"
+        required: true
+      responses:
+        '201':
+          description: Project role created successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/clarity/reminder":
+    post:
+      tags:
+        - clarity-sheet-controller
+      operationId: sendReminderToFillClarity
+      parameters:
+        - name: clarityId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: access
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v2/project/validate":
+    get:
+      tags:
+        - project-controller
+      summary: validateProject
+      description: Validates project.
+      operationId: validateProject
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project validated successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role":
+    get:
+      tags:
+        - project-role-controller
+      summary: getProjectRole
+      description: Return a list of project role for username.
+      operationId: getProjectRole
+      parameters:
+        - name: userName
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project role fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/without/viewer/access":
+    get:
+      tags:
+        - project-role-controller
+      summary: getProjects
+      description: Return a list of projects for which user doesn't have viewer access
+      operationId: getProjectWithoutViewerAccess
+      responses:
+        '200':
+          description: Projects fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/users":
+    get:
+      tags:
+        - project-role-controller
+      summary: getUsersForProjectId
+      description: Return a list of users for pid.
+      operationId: getUsersOnProject
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Users fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/users/request":
+    get:
+      tags:
+        - project-role-controller
+      summary: getUsersRequest
+      description: Return a list of users of project request
+      operationId: getUsersRequestForProjects
+      responses:
+        '200':
+          description: Users fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/request/pending":
+    get:
+      tags:
+        - project-role-controller
+      summary: getProjects
+      description: Return a list of projects of pending request.
+      operationId: getRequestStatus
+      responses:
+        '200':
+          description: Projects fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/pid/username":
+    get:
+      tags:
+        - project-role-controller
+      summary: getProjectRole
+      description: Return a project role for username and pid.
+      operationId: getProjectRoleByPidAndUsername
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: username
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project role fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/pid/status/username":
+    get:
+      tags:
+        - project-role-controller
+      summary: getProjectRolePid
+      description: Return a list of pid(s) for username, status and pid.
+      operationId: getProjectRolePid
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: username
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project role pid(s) fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/role/entity":
+    get:
+      tags:
+        - project-role-controller
+      summary: getProjectRole
+      description: Return a project role for username, status and pid.
+      operationId: getProjectRoleEntity
+      parameters:
+        - name: username
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: bridgeToken
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: userName
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project role fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/restore/project":
+    get:
+      tags:
+        - project-controller
+      summary: restoreProject
+      description: Project restored from recycle bin.
+      operationId: restoreProject
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Project restored successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/recycleBin":
+    get:
+      tags:
+        - project-controller
+      summary: getProjects
+      description: Fetch projects from recycle bin.
+      operationId: getRecycleBinProject
+      parameters:
+        - name: pageNo
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: key
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/project/jsonformat":
+    get:
+      tags:
+        - project-controller
+      summary: getProjectInJsonFormat
+      description: Fetch project in json format.
+      operationId: getProjectInJsonFormat
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Project fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v2/getAllProjects":
+    get:
+      tags:
+        - project-controller
+      summary: getProjects
+      description: Get user company projects.
+      operationId: getProjectsOfSameCompany
+      parameters:
+        - name: key
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project created successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/worklog/summary":
+    get:
+      tags:
+        - mom-sheet-controller
+      operationId: getWorklogSummary
+      parameters:
+        - name: standupId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: startTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: endTime
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: prompt
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/worklog/history":
+    get:
+      tags:
+        - mom-sheet-controller
+      operationId: getWorkLogHistory
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: pageNo
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/worklog/defaulters":
+    get:
+      tags:
+        - mom-sheet-controller
+      operationId: getWorkLogDefaulters
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: pageNo
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/worklog/defaulters/statistics":
+    get:
+      tags:
+        - mom-sheet-controller
+      operationId: getWorkLogDefaultersStatistics
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: endDate
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/standup/validate/live":
+    get:
+      tags:
+        - mom-sheet-controller
+      operationId: validateStandUpLiveOrNot
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/standup/list":
+    get:
+      tags:
+        - stand-up-controller
+      operationId: getStandupList
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/roleByPidListAndStatus":
+    get:
+      tags:
+        - project-role-controller
+      operationId: getRoleBypidListAndStatus
+      parameters:
+        - name: pid
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+      security:
+        - SwaggerAuth: []
+  "/v1/role/company":
+    get:
+      tags:
+        - project-role-controller
+      operationId: getActiveRoleByCompanyName
+      parameters:
+        - name: companyName
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+      security:
+        - SwaggerAuth: []
+  "/v1/projects":
+    get:
+      tags:
+        - project-controller
+      summary: getProjects
+      description: Return a list of projects for pid, status and companyName.
+      operationId: getProjects
+      parameters:
+        - name: pid
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: companyname
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Projects fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/projectRole/roleNotEqual":
+    get:
+      tags:
+        - project-role-controller
+      operationId: getRoleByPidUsernameAndRoleNotEqual
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: role
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: username
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+      security:
+        - SwaggerAuth: []
+  "/v1/project/role/usernames":
+    get:
+      tags:
+        - project-role-controller
+      summary: getUserNames
+      description: Returns a list of usernames for pid, status and role.
+      operationId: getUserNamesOnProjectRole
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: role
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Usernames for project role fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/project/request":
+    get:
+      tags:
+        - project-request-controller
+      summary: getProjectRequest
+      description: Return a list of project request for username.
+      operationId: getProjectRequest
+      parameters:
+        - name: userName
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project request fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/project/realCompanyName":
+    get:
+      tags:
+        - project-controller
+      summary: getProjects
+      description: Returns project from company name.
+      operationId: getProjectByRealCompanyName
+      parameters:
+        - name: realCompanyName
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/project/realCompanyName/status":
+    get:
+      tags:
+        - project-controller
+      summary: getProjects
+      description: Returns project from company name and status
+      operationId: getProjectByRealCompanyNameAndStatus
+      parameters:
+        - name: realCompanyName
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/project/realCompanyName/projectName":
+    get:
+      tags:
+        - project-controller
+      summary: getProjects
+      description: Returns project from company name and project name.
+      operationId: getProjectByRealCompanyNameAndProjectName
+      parameters:
+        - name: realCompanyName
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: projectName
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/project/realCompanyName/projectName/status":
+    get:
+      tags:
+        - project-controller
+      summary: getProjectByRealCompanyNameAndProjectAndStatus
+      description: Returns project from realCompanyName, projectName and status.
+      operationId: getProjectByRealCompanyNameAndProjectAndStatus
+      parameters:
+        - name: realCompanyName
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: projectName
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/project/pids":
+    get:
+      tags:
+        - project-controller
+      summary: getProjectPid
+      description: Return a list of pid(s) for username, status and pid.
+      operationId: getProjectPid
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project pid(s) fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/project/pid":
+    get:
+      tags:
+        - project-controller
+      summary: getProjectNames
+      description: Return a list of project names for pid.
+      operationId: getProjectNames
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+      responses:
+        '200':
+          description: Project names fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/project/pid/status":
+    get:
+      tags:
+        - project-controller
+      summary: getProjects
+      description: Returns project from pid and status.
+      operationId: getProjectByPidAndStatus
+      parameters:
+        - name: username
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: bridgeToken
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/project/pid/status/realCompanyName":
+    get:
+      tags:
+        - project-controller
+      summary: getProjectPid
+      description: Return a list of pid(s) for realCompanyName, status and pid.
+      operationId: getProjectPidForRealCompanyNameAndStatus
+      parameters:
+        - name: pid
+          in: query
+          required: true
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+        - name: status
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: realCompanyName
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Project pid(s) fetched successfully
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/project/access/admin":
+    get:
+      tags:
+        - project-controller
+      summary: User Admin Access Projects
+      description: To get projects which user have admin access
+      operationId: getProjectWithAdminAccess
+      responses:
+        '200':
+          description: Project fetched successfully with admin access
+          content:
+            application/json: {}
+      security:
+        - SwaggerAuth: []
+  "/v1/filling/status":
+    get:
+      tags:
+        - mom-sheet-controller
+      operationId: getFillingStatus
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/email/monthly":
+    get:
+      tags:
+        - mom-sheet-controller
+      operationId: sendEmailMonthly
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/clarity/list":
+    get:
+      tags:
+        - clarity-controller
+      operationId: getClarityList
+      parameters:
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+  "/v1/clarity/excel":
+    get:
+      tags:
+        - clarity-sheet-controller
+      operationId: generateClarityExcel
+      parameters:
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: clarityId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: month
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: year
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Response"
+components:
+  schemas:
+    ProjectDto:
+      required:
+        - description
+        - env
+        - projectName
+      type: object
+      properties:
+        pid:
+          type: integer
+          format: int64
+        projectName:
+          pattern: "^(?=.*[a-zA-Z])[a-zA-Z0-9_. -]*$"
+          type: string
+          example: Sample Project_1
+        realcompanyname:
+          type: string
+        description:
+          type: string
+        managers:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        qaLead:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        devTeam:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        qaTeam:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        env:
+          uniqueItems: true
+          type: array
+          example:
+            - beta
+            - prod
+          items:
+            type: string
+            example: '["beta","prod"]'
+        envDetails:
+          type: object
+          additionalProperties:
+            type: object
+        status:
+          type: string
+          example: ACTIVE
+    ProjectRoleDto:
+      type: object
+      properties:
+        pid:
+          type: integer
+          format: int64
+        username:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        createdBy:
+          type: string
+        createdAt:
+          type: integer
+          format: int64
+        updatedBy:
+          type: string
+        updatedAt:
+          type: integer
+          format: int64
+    Response:
+      type: object
+      properties:
+        data:
+          type: object
+        message:
+          type: string
+        operation:
+          type: string
+          enum:
+            - Success
+            - Failure
+            - Info
+        suboperation:
+          type: string
+    StandUp:
+      required:
+        - endDate
+        - endTime
+        - frequency
+        - name
+        - offset
+        - pids
+        - selectedUsers
+        - startDate
+        - startTime
+      type: object
+      properties:
+        standUpId:
+          type: string
+        name:
+          type: string
+        frequency:
+          type: string
+        pids:
+          uniqueItems: true
+          type: array
+          items:
+            type: integer
+            format: int64
+        startDate:
+          type: integer
+          format: int64
+        endDate:
+          type: integer
+          format: int64
+        metadata:
+          type: object
+          additionalProperties:
+            type: object
+        startTime:
+          type: integer
+          format: int64
+        endTime:
+          type: integer
+          format: int64
+        offset:
+          type: string
+        runDays:
+          type: array
+          items:
+            type: integer
+            format: int32
+        email:
+          type: array
+          items:
+            type: string
+        selectedUsers:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        companyName:
+          type: string
+        reminderFlag:
+          type: boolean
+        reminderCount:
+          type: integer
+          format: int32
+        deleted:
+          type: boolean
+    ProjectRequestDto:
+      type: object
+      properties:
+        pid:
+          type: integer
+          format: int64
+        username:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        createdBy:
+          type: string
+        createdAt:
+          type: integer
+          format: int64
+        updatedBy:
+          type: string
+        updatedAt:
+          type: integer
+          format: int64
+    ApproverDataDto:
+      required:
+        - approver
+        - location
+        - name
+      type: object
+      properties:
+        name:
+          type: string
+        approver:
+          type: string
+        location:
+          type: string
+    ClarityDto:
+      required:
+        - approverData
+        - clarityAdmins
+        - pid
+      type: object
+      properties:
+        clarityId:
+          type: string
+        pid:
+          type: integer
+          format: int64
+        approverData:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ApproverDataDto"
+        clarityAdmins:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        deleted:
+          type: boolean
+    ClaritySheetDto:
+      required:
+        - clarityId
+        - claritySheetId
+        - data
+        - month
+        - username
+        - year
+      type: object
+      properties:
+        claritySheetId:
+          type: string
+        clarityId:
+          type: string
+        username:
+          type: string
+        leaveMap:
+          type: array
+          items:
+            "$ref": "#/components/schemas/LeaveMap"
+        month:
+          type: integer
+          format: int32
+        year:
+          type: integer
+          format: int32
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/WeekDataBean"
+    EachWeekBean:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        hours:
+          maximum: 24
+          exclusiveMaximum: false
+          minimum: 0
+          exclusiveMinimum: false
+          type: number
+          format: double
+        day:
+          type: string
+        comment:
+          type: string
+    LeaveMap:
+      type: object
+      properties:
+        date:
+          type: integer
+          format: int64
+        leaveType:
+          type: string
+        clientInformed:
+          type: boolean
+    WeekDataBean:
+      type: object
+      properties:
+        weekCount:
+          type: integer
+          format: int32
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        approvedBy:
+          type: string
+        rejectionMessage:
+          type: string
+        status:
+          type: string
+        totalHours:
+          type: number
+          format: double
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/EachWeekBean"
+        approved:
+          type: boolean
+        rejected:
+          type: boolean
+        partOfClarity:
+          type: boolean
+        submitted:
+          type: boolean
+    ApprovalDto:
+      type: object
+      properties:
+        clarityId:
+          type: string
+        message:
+          type: string
+        weekCount:
+          type: integer
+          format: int32
+        claritySheetIds:
+          type: array
+          items:
+            type: string
+    ProjectAccessRequest:
+      required:
+        - pid
+        - role
+      type: object
+      properties:
+        pid:
+          type: integer
+          format: int64
+        role:
+          type: string
+    RemoveAccessRequest:
+      type: object
+      properties:
+        pid:
+          type: integer
+          format: int64
+        username:
+          type: string
+    ChangeProjectAccessRequest:
+      required:
+        - pid
+        - role
+        - username
+      type: object
+      properties:
+        pid:
+          type: integer
+          format: int64
+        role:
+          type: string
+        username:
+          type: string
+    ProjectAccessApproveRequest:
+      required:
+        - pid
+        - role
+        - username
+      type: object
+      properties:
+        pid:
+          type: integer
+          format: int64
+        role:
+          type: string
+        username:
+          type: string
+    StandUpDto:
+      required:
+        - endDate
+        - endTime
+        - frequency
+        - name
+        - offset
+        - pids
+        - selectedUsers
+        - startDate
+        - startTime
+      type: object
+      properties:
+        standUpId:
+          type: string
+        name:
+          type: string
+        frequency:
+          type: string
+        pids:
+          uniqueItems: true
+          type: array
+          items:
+            type: integer
+            format: int64
+        startDate:
+          type: integer
+          format: int64
+        endDate:
+          type: integer
+          format: int64
+        metadata:
+          type: object
+          additionalProperties:
+            type: object
+        startTime:
+          type: integer
+          format: int64
+        endTime:
+          type: integer
+          format: int64
+        offset:
+          type: string
+        runDays:
+          type: array
+          items:
+            type: integer
+            format: int32
+        email:
+          type: array
+          items:
+            type: string
+        selectedUsers:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        companyName:
+          type: string
+        reminderFlag:
+          type: boolean
+        reminderCount:
+          type: integer
+          format: int32
+        deleted:
+          type: boolean
+    OnLeaveUserDto:
+      required:
+        - standUpId
+      type: object
+      properties:
+        standUpId:
+          type: string
+        selectedUsers:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+  securitySchemes:
+    SwaggerAuth:
+      type: http
+      in: header
+      scheme: bearer

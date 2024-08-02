@@ -29,7 +29,7 @@ public class Run {
                 if (System.getProperty("generateTestcase").equalsIgnoreCase("true")) {
                     SwaggerConverter.generateBodies(System.getProperty("environment")+"_data.json", System.getProperty("schemaName"),"API Spec for Mock APIs.yaml");
                 } else {
-                    SwaggerConverter.readSwaggerYaml("API Spec for Mock APIs.yaml");
+                    SwaggerConverter.readSwaggerYaml("AgileCrafter.yaml");
                 }
             }
             else {
