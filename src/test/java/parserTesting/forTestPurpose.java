@@ -48,7 +48,7 @@ public class forTestPurpose {
                 RESULT_COLLECTOR_FILE,
                 FOOTER_FILE
         };
-        String outputFileName = "src/test/resources/jmeter/combined.jmx";
+        String outputFileName = "src/test/resources/jmeter/sample-new.jmx";
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(outputFileName))) {
             for (String fileName : fileNames) {

@@ -113,6 +113,13 @@ public class PostmanStepDefs {
         System.out.println("base URI " + uri);
     }
 
+    @Given("^user sets \"([^\"]*)\" as base url$")
+    public void setBaseURL(String baseURI) {
+        // Use the existing request object
+        request.baseUri(baseURI);
+        System.out.println("base URI " + baseURI);
+    }
+
     @And("^user sets \"([^\"]*)\" as base path$")
     public void setPath(String path) {
         String resolvedPath = EnvironmentSpecificConfiguration.from(variables).getProperty(path);
@@ -175,6 +182,15 @@ public class PostmanStepDefs {
         System.out.println("Query parameters set: " + queryParam.asMap());
     }
 
+    @And("user sets following form data parameters:")
+    public void userSetsFollowingFormDataParameters(DataTable formData) {
+        if (request == null) {
+            request = RestAssured.given().formParams(formData.asMap(String.class, String.class));
+        } else {
+            request = request.formParams(formData.asMap(String.class, String.class));
+        }
+        System.out.println("Form data parameters set: " + formData.asMap(String.class, String.class));
+    }
     @And("user sets query parameter {string} to {string}")
     public void userSetsQueryParameter(String paramName, String paramValue) {
         if (request == null) {

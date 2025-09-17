@@ -1,537 +1,6049 @@
-openapi: 3.0.3
+swagger: '2.0'
 info:
-  title: Gemini Mock APIs
-  description: |-
-    This is a set of Mock APIs based on the OpenAPI 3.0 specification.
-    
-    Some useful links:
-    - [The Mock API repository](https://github.com/gem-sparshsondhi/gem-mock-rest-apis)
-  version: 1.0.1
-servers:
-  - url: http://localhost:8000/
+  description: Hartron Athena API's
+  version: '1.0'
+  title: 'Hartron Athena '
+host: '10.50.17.30:9090'
+basePath: /
 tags:
-  - name: Users
-    description: Everything about your Users
+  - name: admin-report-controller
+    description: Admin Report Controller
+  - name: assignment-master-controller
+    description: Assignment Master Controller
+  - name: batch-candidate-controller
+    description: Batch Candidate Controller
+  - name: batch-controller
+    description: Batch Controller
+  - name: batch-course-controller
+    description: Batch Course Controller
+  - name: campus-management-controller
+    description: Campus Management Controller
+  - name: candidate-answer-controller
+    description: Candidate Answer Controller
+  - name: candidate-test-controller
+    description: Candidate Test Controller
+  - name: common-controller
+    description: Common Controller
+  - name: content-master-controller
+    description: Content Master Controller
+  - name: course-candidate-controller
+    description: Course Candidate Controller
+  - name: course-master-controller
+    description: Course Master Controller
+  - name: dashboard-controller
+    description: Dashboard Controller
+  - name: email-event-controller
+    description: Email Event Controller
+  - name: forgot-password-controller
+    description: Forgot Password Controller
+  - name: jwt-authentication-controller
+    description: Jwt Authentication Controller
+  - name: programming-language-controller
+    description: Programming Language Controller
+  - name: questions-controller
+    description: Questions Controller
+  - name: role-master-controller
+    description: Role Master Controller
+  - name: section-controller
+    description: Section Controller
+  - name: skill-centre-controller
+    description: Skill Centre Controller
+  - name: test-master-controller
+    description: Test Master Controller
+  - name: test-template-controller
+    description: Test Template Controller
+  - name: user-management-controller
+    description: User Management Controller
 paths:
-  /tokengen:
-    get:
-      tags:
-        - Users
-      summary: Generate Authentication Token
-      description: Generate an Authentication Token for a user based on their username
-      operationId: authorizeUser
-      parameters:
-        - name: username
-          in: query
-          required: true
-          schema:
-            type: string
-            minLength: 3
-            maxLength: 30
-          example: TestUser
-        - name: token_valid
-          in: header
-          required: true
-          schema:
-            type: boolean
-            enum: [
-              true,
-              false
-            ]
-      responses:
-        '200':
-          description: Successful operation
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthSchema'
-        '400':
-          description: Failed operation
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/400errorSchema'
-  /users:
-    get:
-      tags:
-        - Users
-      summary: Get All users
-      description: Get All user details
-      operationId: getAllUsers
-      parameters:
-        - name: token
-          in: header
-          description: Authorization Token
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: successful operation
-          headers:
-            user-id:
-              description: User ID of the newly created User
-              schema:
-                type: string
-        '400':
-          description: unsuccessful operation
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/400errorSchema'
-        '415':
-          description: unsupported content-type
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/415errorSchema'
+  '/athena/admin/createAdminReport/{id}':
     post:
       tags:
-        - Users
-      summary: Create User
-      description: Create a user
-      operationId: createUser
+        - admin-report-controller
+      summary: post
+      operationId: postUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
       parameters:
-        - name: token
-          in: header
-          description: Authorization Token
-          required: true
-          schema:
-            type: string
-      requestBody:
-        description: Details of the user to be added
-        required: true
-        content:
-          application/json:
-            schema:
-              oneOf:
-                -  $ref: '#/components/schemas/CreateUserFullSchema'
-                -  $ref: '#/components/schemas/CreateUserPartialSchema'
-      responses:
-        '201':
-          description: successful operation
-          headers:
-            user-id:
-              description: User ID of the newly created User
-              schema:
-                type: string
-        '400':
-          description: unsuccessful operation
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/400errorSchema'
-        '415':
-          description: unsupported content-type
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/415errorSchema'
-  /users/{userId}:
-    get:
-      tags:
-        - Users
-      summary: Fetch Specific User Data
-      description: Fetch Data of a specified user
-      operationId: fetchUserById
-      parameters:
-        - name: userId
+        - name: id
           in: path
-          description: User ID to fetch
+          description: id
           required: true
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 3
-        - name: token
-          in: header
-          description: Auth Token
-          required: true
-          schema:
-            type: string
+          type: integer
+          format: int64
       responses:
         '200':
-          description: successful operation
-          headers:
-            Demo_Header:
-              description: A demo header for dynamic change demonstration
-              schema:
-                type: string
-          content:
-            application/json:
-              schema:
-                oneOf:
-                  -  $ref: '#/components/schemas/GetUserFullSchema'
-                  -  $ref: '#/components/schemas/GetUserPartialSchema'
-        '400':
-          description: unsuccessful operation
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/400errorSchema'
-components:
-  schemas:
-    AuthSchema:
-      description: Schema of the response from the Authentication service for a successful call
-      type: object
-      properties:
-        Token:
-          type: string
-      required: [
-        Token
-      ]
-    CreateUserFullSchema:
-      description: Schema of request body to create user with Full Data
-      type: object
-      properties:
-        username:
-          type: string
-          example: John.Doe
-          minLength: 3
-          maxLength: 50
-        email:
-          type: string
-          format: email
-          example: John.Doe@testmail.com
-        password:
-          type: string
-          example: dummyPassword
-        firstName:
-          type: string
-          example: John
-        lastName:
-          type: string
-          example: Doe
-        age:
+          description: OK
+          schema:
+            $ref: '#/definitions/TestReportModel'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+  '/athena/assignment/deleteAssignmentById/{assignmentMasterId}':
+    delete:
+      tags:
+        - assignment-master-controller
+      summary: deleteAssignmentById
+      operationId: deleteAssignmentByIdUsingDELETE
+      produces:
+        - '*/*'
+      parameters:
+        - name: assignmentMasterId
+          in: path
+          description: assignmentMasterId
+          required: true
           type: integer
-          example: 30
-          minimum: 18
-          maximum: 80
-          exclusiveMaximum: true
-          exclusiveMinimum: true
-        address:
-          type: object
-          properties:
-            street:
-              type: string
-              example: Broadway
-            suite:
-              type: string
-              example: Suite 123
-              minLength: 3
-              maxLength: 50
-            city:
-              type: string
-              example: Washington
-              enum: [
-                Washington,
-                New York
-              ]
-            zipcode:
-              type: string
-              example: 12345-67890
-              minLength: 3
-              maxLength: 10
-              pattern: ^[0-9]{5}-[0-9]{5}$
-            geo:
-              type: object
-              properties:
-                lat:
-                  type: number
-                  example: 60.99
-                  minimum: -90
-                  maximum: 90
-                  exclusiveMaximum: true
-                  exclusiveMinimum: true
-                lng:
-                  type: number
-                  example: -30.99
-                  minimum: -180
-                  maximum: 180
-              required: [
-                lat
-                  lng
-              ]
-          required: [
-            street
-              suite
-              city
-              zipcode
-              geo
-          ]
-      required: [
-        username
-          email
-          password
-          firstName
-          lastName
-          age
-          address
-      ]
-    CreateUserPartialSchema:
-      description: Schema of request body to create user with Partial Data
-      type: object
-      properties:
-        username:
-          type: string
-          example: John.Doe
-        email:
-          type: string
-          format: email
-          example: John.Doe@testmail.com
-        password:
-          type: string
-          example: dummyPassword
-      required: [
-        username
-          email
-          password
-      ]
-    GetUserFullSchema:
-      description: Schema of Fetch API response if a user has Full data
-      type: object
-      properties:
-        username:
-          type: string
-          example: John.Doe
-        email:
-          type: string
-          format: email
-          example: John.Doe@testmail.com
-        password:
-          type: string
-          example: dummyPassword
-        firstName:
-          type: string
-          example: John
-        lastName:
-          type: string
-          example: Doe
-        age:
+          format: int64
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/GenericResponseDto«string»'
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+  /athena/assignment/getAllActiveAssignments:
+    get:
+      tags:
+        - assignment-master-controller
+      summary: getAllActiveAssignments
+      operationId: getAllActiveAssignmentsUsingGET
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/GenericResponseDto«List«AssignmentMasterModel»»'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+  /athena/assignment/getAllAssignment:
+    get:
+      tags:
+        - assignment-master-controller
+      summary: getAllAssignment
+      operationId: getAllAssignmentUsingGET
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/GenericResponseDto«List«AssignmentMasterModel»»'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+  '/athena/assignment/getAllAssignmentCourses/{assignmentMasterId}':
+    get:
+      tags:
+        - assignment-master-controller
+      summary: getAllAssignmentCourses
+      operationId: getAllAssignmentCoursesUsingGET
+      produces:
+        - '*/*'
+      parameters:
+        - name: assignmentMasterId
+          in: path
+          description: assignmentMasterId
+          required: true
           type: integer
-          example: 30
-        address:
-          type: object
-          properties:
-            id:
-              type: integer
-              example: 1
-            street:
-              type: string
-              example: Broadway
-            suite:
-              type: string
-              example: Suite 123
-            city:
-              type: string
-              example: Washington
-            zipcode:
-              type: string
-              example: 12345-67890
-            geo:
-              type: object
-              properties:
-                id:
-                  type: integer
-                  example: 1
-                lat:
-                  type: string
-                  example: 60.99
-                lng:
-                  type: string
-                  example: -30.99
-              required: [
-                id
-                  lat
-                  lng
-              ]
-          required: [
-            id
-              street
-              suite
-              city
-              zipcode
-              geo
-          ]
-        _links:
-          type: object
-          properties:
-            Edit User:
-              type: object
-              properties:
-                href:
-                  type: string
-                  example: http://localhost:8000/users/2
-              required: [
-                href
-              ]
-            Update User:
-              type: object
-              properties:
-                href:
-                  type: string
-                  example: http://localhost:8000/users/2
-              required: [
-                href
-              ]
-            Get User Address:
-              type: object
-              properties:
-                href:
-                  type: string
-                  example: http://localhost:8000/users/2/address
-              required: [
-                href
-              ]
-            Delete User:
-              type: object
-              properties:
-                href:
-                  type: string
-                  example: http://localhost:8000/users/2
-              required: [
-                href
-              ]
-          required: [
-            Edit User
-              Update User
-              Get User Address
-              Delete User
-          ]
-      required: [
-        username
-          email
-          password
-          firstName
-          lastName
-          age
-          address
-          _links
-      ]
-    GetUserPartialSchema:
-      description: Schema of Fetch API response if a user has Partial data
-      type: object
-      properties:
-        username:
+          format: int64
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/GenericResponseDto«List«CourseMasterModel»»'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+  /athena/assignment/getAllPaginatedAssignments:
+    get:
+      tags:
+        - assignment-master-controller
+      summary: getAllPaginatedAssignments
+      operationId: getAllPaginatedAssignmentsUsingGET
+      produces:
+        - '*/*'
+      parameters:
+        - name: isActive
+          in: query
+          description: isActive
+          required: false
           type: string
-          example: John.Doe
-        email:
-          type: string
-          format: email
-          example: John.Doe@testmail.com
-        password:
-          type: string
-          example: dummyPassword
-        _links:
-          type: object
-          properties:
-            Edit User:
-              type: object
-              properties:
-                href:
-                  type: string
-                  example: http://localhost:8000/users/2
-              required: [
-                href
-              ]
-            Update User:
-              type: object
-              properties:
-                href:
-                  type: string
-                  example: http://localhost:8000/users/2
-              required: [
-                href
-              ]
-            Get User Address:
-              type: object
-              properties:
-                href:
-                  type: string
-                  example: http://localhost:8000/users/2/address
-              required: [
-                href
-              ]
-            Delete User:
-              type: object
-              properties:
-                href:
-                  type: string
-                  example: http://localhost:8000/users/2
-              required: [
-                href
-              ]
-          required: [
-            Edit User
-              Update User
-              Get User Address
-              Delete User
-          ]
-      required: [
-        username
-          email
-          password
-          _links
-      ]
-    400errorSchema:
-      description: Standard error response schema
-      type: object
-      properties:
-        timestamp:
-          type: string
-          example: 2024-06-19T14:22:19.761+00:00
-        status:
+        - name: pageNumber
+          in: query
+          description: pageNumber
+          required: false
           type: integer
-          example: 400
-          minLength: 3
-          maxLength: 3
-        error:
-          type: string
-          example: Bad Request
-        trace:
-          type: string
-        message:
-          type: string
-          example: Required header 'header' is not present.
-        path:
-          type: string
-          example: /users
-      required: [
-        timestamp,
-        status,
-        error,
-        trace,
-        message,
-        path
-      ]
-    415errorSchema:
-      description: Standard error response schema
-      type: object
-      properties:
-        timestamp:
-          type: string
-          example: 2024-06-19T14:22:19.761+00:00
-        status:
+          default: 0
+          format: int32
+        - name: pageSize
+          in: query
+          description: pageSize
+          required: false
           type: integer
-          example: 415
-        error:
+          default: 10
+          format: int32
+        - name: searchParam
+          in: query
+          description: searchParam
+          required: false
           type: string
-          example: Unsupported Media Type
-        trace:
+        - name: sectionTypeId
+          in: query
+          description: sectionTypeId
+          required: false
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: >-
+              #/definitions/GenericResponseDto«PaginatedResponseDto«List«AssignmentMasterModel»»»
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+  '/athena/assignment/getAssignmentById/{assignmentMasterId}':
+    get:
+      tags:
+        - assignment-master-controller
+      summary: getAssignmentById
+      operationId: getAssignmentByIdUsingGET
+      produces:
+        - '*/*'
+      parameters:
+        - name: assignmentMasterId
+          in: path
+          description: assignmentMasterId
+          required: true
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/GenericResponseDto«AssignmentMasterModel»'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+  '/athena/assignment/getCourseAssociatedAssignments/{assignmentMasterId}':
+    get:
+      tags:
+        - assignment-master-controller
+      summary: getCourseAssociatedAssignments
+      operationId: getCourseAssociatedAssignmentsUsingGET
+      produces:
+        - '*/*'
+      parameters:
+        - name: assignmentMasterId
+          in: path
+          description: assignmentMasterId
+          required: true
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/GenericResponseDto«List«CourseAssignmentModel»»'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+  /athena/assignment/isAssignmentNameUnique:
+    get:
+      tags:
+        - assignment-master-controller
+      summary: checkAssignmentName
+      operationId: checkAssignmentNameUsingGET
+      produces:
+        - '*/*'
+      parameters:
+        - name: assignmentName
+          in: query
+          description: assignmentName
+          required: true
           type: string
-        message:
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/GenericResponseDto«boolean»'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+  /athena/assignment/saveAssignmentDetails:
+    post:
+      tags:
+        - assignment-master-controller
+      summary: saveAssignmentDetails
+      operationId: saveAssignmentDetailsUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: assignmentDto
+          description: assignmentDto
+          required: true
+          schema:
+            $ref: '#/definitions/AssignmentMasterDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/GenericResponseDto«AssignmentMasterModel»'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+  '/athena/assignment/updateAssignmentStatus/{assignmentMasterId}/{isActive}':
+    put:
+      tags:
+        - assignment-master-controller
+      summary: updateIsAssignmentActive
+      operationId: updateIsAssignmentActiveUsingPUT
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - name: assignmentMasterId
+          in: path
+          description: assignmentMasterId
+          required: true
+          type: integer
+          format: int64
+        - name: isActive
+          in: path
+          description: isActive
+          required: true
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/GenericResponseDto«string»'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      security:
+        - BearerToken:
+            - global
+      deprecated: false
+securityDefinitions:
+  BearerToken:
+    type: apiKey
+    name: Authorization
+    in: header
+definitions:
+  AllPaginatedTestDTO:
+    type: object
+    properties:
+      campusMasterId:
+        type: integer
+        format: int64
+      candidateCount:
+        type: integer
+        format: int32
+      collegeName:
+        type: string
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      createdDateTimeString:
+        type: string
+      isActive:
+        type: boolean
+      isInternalTest:
+        type: boolean
+      isPracticalTest:
+        type: boolean
+      isTrainingTest:
+        type: boolean
+      testDuration:
+        type: string
+      testEndDate:
+        type: string
+        format: date-time
+      testEndDateTimeString:
+        type: string
+      testId:
+        type: integer
+        format: int64
+      testName:
+        type: string
+      testStartDate:
+        type: string
+        format: date-time
+      testStartDateTimeString:
+        type: string
+      testTag:
+        type: string
+      testTotalMarks:
+        type: integer
+        format: int64
+      testUrl:
+        type: string
+      university:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+      updatedDateTimeString:
+        type: string
+    title: AllPaginatedTestDTO
+  AssignedCoursesResponseDTO:
+    type: object
+    properties:
+      courseCandidatesDTO:
+        type: array
+        items:
+          $ref: '#/definitions/CourseCandidatesResponseDTO'
+      totalRecords:
+        type: integer
+        format: int64
+    title: AssignedCoursesResponseDTO
+  AssignmentLearnerDTO:
+    type: object
+    properties:
+      assignmentDescription:
+        type: string
+      assignmentUrl:
+        type: string
+      courseCandidateId:
+        type: integer
+        format: int64
+    title: AssignmentLearnerDTO
+  AssignmentMasterDTO:
+    type: object
+    properties:
+      assignmentMasterId:
+        type: integer
+        format: int64
+      assignmentName:
+        type: string
+      assignmentUrl:
+        type: string
+      duration:
+        type: integer
+        format: int64
+      marks:
+        type: number
+        format: double
+      sectionType:
+        $ref: '#/definitions/SectionTypeMasterModel'
+      statement:
+        type: string
+      tags:
+        type: string
+    title: AssignmentMasterDTO
+  AssignmentMasterModel:
+    type: object
+    properties:
+      assignmentMasterId:
+        type: integer
+        format: int64
+      assignmentName:
+        type: string
+      assignmentUrl:
+        type: string
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      duration:
+        type: integer
+        format: int64
+      isActive:
+        type: boolean
+      marks:
+        type: number
+        format: double
+      sectionType:
+        $ref: '#/definitions/SectionTypeMasterModel'
+      statement:
+        type: string
+      tags:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: AssignmentMasterModel
+  AuditTestDetailsDto:
+    type: object
+    properties:
+      candidateTestDTO:
+        $ref: '#/definitions/CandidateTestDTO'
+      candidateTestId:
+        type: integer
+        format: int64
+      comments:
+        type: string
+      constantId:
+        type: integer
+        format: int32
+      countOfViolations:
+        type: integer
+        format: int64
+      isTestAttempted:
+        type: boolean
+      isTestSubmitted:
+        type: boolean
+      statusId:
+        type: integer
+        format: int32
+      testId:
+        type: integer
+        format: int64
+      testTimerLeft:
+        type: integer
+        format: int64
+      timeTaken:
+        type: integer
+        format: int64
+      userId:
+        type: integer
+        format: int64
+      userIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      userSearchParams:
+        $ref: '#/definitions/UserSearchRequestDTO'
+    title: AuditTestDetailsDto
+  BatchCandidateDto:
+    type: object
+    properties:
+      batchCandidateId:
+        type: integer
+        format: int64
+      batchCandidateIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      batchId:
+        type: integer
+        format: int64
+      batchMasterId:
+        type: integer
+        format: int64
+      endDateTime:
+        type: string
+        format: date-time
+      startDateTime:
+        type: string
+        format: date-time
+      userId:
+        type: integer
+        format: int64
+      userIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      userSearchParams:
+        $ref: '#/definitions/UserSearchRequestDTO'
+    title: BatchCandidateDto
+  BatchCandidateModel:
+    type: object
+    properties:
+      batchCandidateId:
+        type: integer
+        format: int64
+      candidateDetails:
+        $ref: '#/definitions/UserDetailsModel'
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: BatchCandidateModel
+  BatchCourseDto:
+    type: object
+    properties:
+      batchCourseId:
+        type: integer
+        format: int64
+      batchId:
+        type: integer
+        format: int64
+      courseIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      courseMasterId:
+        type: integer
+        format: int64
+      isAutoAssignable:
+        type: boolean
+      userIdList:
+        type: integer
+        format: int64
+    title: BatchCourseDto
+  BatchCourseModel:
+    type: object
+    properties:
+      batchCourseId:
+        type: integer
+        format: int64
+      courseDetails:
+        $ref: '#/definitions/CourseMasterModel'
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      isAutoAssignable:
+        type: boolean
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: BatchCourseModel
+  BatchDTO:
+    type: object
+    properties:
+      batchId:
+        type: integer
+        format: int64
+      batchName:
+        type: string
+      batchOwner:
+        type: string
+      courseIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      courseList:
+        type: object
+        additionalProperties:
+          type: boolean
+      courseMasterId:
+        type: integer
+        format: int64
+      description:
+        type: string
+      thumbnailUrl:
+        type: string
+      userEmail:
+        type: string
+      userId:
+        type: integer
+        format: int64
+      userIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      userSearchParams:
+        $ref: '#/definitions/UserSearchRequestDTO'
+    title: BatchDTO
+  BatchMasterModel:
+    type: object
+    properties:
+      batchCandidates:
+        type: array
+        items:
+          $ref: '#/definitions/BatchCandidateModel'
+      batchCourses:
+        type: array
+        items:
+          $ref: '#/definitions/BatchCourseModel'
+      batchId:
+        type: integer
+        format: int64
+      batchName:
+        type: string
+      batchOwner:
+        type: string
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      isActive:
+        type: boolean
+      thumbnailUrl:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: BatchMasterModel
+  BatchRegisterUserDTO:
+    type: object
+    properties:
+      campusId:
+        type: integer
+        format: int64
+      roleId:
+        type: integer
+        format: int64
+      uniqueKey:
+        type: string
+      userData:
+        type: array
+        items:
+          $ref: '#/definitions/UserDataDTO'
+    title: BatchRegisterUserDTO
+  BatchRegisterUserTestCandidateDTO:
+    type: object
+    properties:
+      roleId:
+        type: integer
+        format: int64
+      uniqueKey:
+        type: string
+      userData:
+        type: array
+        items:
+          $ref: '#/definitions/UserAndTestDataDTO'
+    title: BatchRegisterUserTestCandidateDTO
+  BatchRegisteredUserDetailsDTO:
+    type: object
+    properties:
+      candidateAssignmentMessage:
+        type: string
+      candidateAssignmentStatus:
+        type: string
+      courseName:
+        type: string
+      email:
+        type: string
+      endTime:
+        type: string
+        format: date-time
+      errorOccurred:
+        type: boolean
+      examDate:
+        type: string
+        format: date-time
+      fatherName:
+        type: string
+      firstName:
+        type: string
+      password:
+        type: string
+      skillCentreId:
+        type: integer
+        format: int64
+      startTime:
+        type: string
+        format: date-time
+      testCreationMessage:
+        type: string
+      testCreationStatus:
+        type: string
+      testName:
+        type: string
+      userCreationMessage:
+        type: string
+      userCreationStatus:
+        type: string
+      userName:
+        type: string
+    title: BatchRegisteredUserDetailsDTO
+  CampusDTO:
+    type: object
+    properties:
+      campusMasterId:
+        type: integer
+        format: int64
+      collegeEmail:
+        type: string
+      collegeName:
+        type: string
+      description:
+        type: string
+      isActive:
+        type: boolean
+      location:
+        type: string
+      tpoContactName:
+        type: string
+      tpoContactNumber:
+        type: integer
+        format: int64
+      tpoEmail:
+        type: string
+      university:
+        type: string
+    title: CampusDTO
+  CampusMasterModel:
+    type: object
+    properties:
+      campusMasterId:
+        type: integer
+        format: int64
+      collegeEmail:
+        type: string
+      collegeName:
+        type: string
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      isActive:
+        type: boolean
+      location:
+        type: string
+      tpoContactName:
+        type: string
+      tpoContactNumber:
+        type: integer
+        format: int64
+      tpoEmail:
+        type: string
+      university:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CampusMasterModel
+  CampusReportDTO:
+    type: object
+    properties:
+      campusReportMap:
+        type: object
+        additionalProperties:
+          type: array
+          items:
+            $ref: '#/definitions/CampusTestDTO'
+    title: CampusReportDTO
+  CampusTestDTO:
+    type: object
+    properties:
+      campusMasterId:
+        type: integer
+        format: int64
+      candidateAppearedCount:
+        type: integer
+        format: int32
+      failCount:
+        type: integer
+        format: int32
+      passCount:
+        type: integer
+        format: int32
+      performance:
+        type: number
+        format: float
+      startDateTime:
+        type: string
+      testCount:
+        type: integer
+        format: int32
+      testId:
+        type: integer
+        format: int64
+      testName:
+        type: string
+      year:
+        type: string
+    title: CampusTestDTO
+  CandidateAnswerDTO:
+    type: object
+    properties:
+      answerOptionId:
+        type: string
+      candidateId:
+        type: integer
+        format: int64
+      fileLink:
+        type: string
+      questionId:
+        type: integer
+        format: int64
+      sectionId:
+        type: integer
+        format: int64
+      subjectiveAnswer:
+        type: string
+      testId:
+        type: integer
+        format: int64
+      timeTakenToAnswer:
+        type: integer
+        format: int64
+    title: CandidateAnswerDTO
+  CandidateAnswerResponseDto:
+    type: object
+    properties:
+      answerOptionId:
+        type: string
+      candidateId:
+        type: integer
+        format: int64
+      fileLink:
+        type: string
+      questionId:
+        type: integer
+        format: int64
+      sectionId:
+        type: integer
+        format: int64
+      subjectiveAnswer:
+        type: string
+      suppressAutoTestSubmission:
+        type: boolean
+      testId:
+        type: integer
+        format: int64
+      timeTakenToAnswer:
+        type: integer
+        format: int64
+    title: CandidateAnswerResponseDto
+  CandidateAssignedTestResponseDto:
+    type: object
+    properties:
+      candidateDetails:
+        $ref: '#/definitions/UserDetailsModel'
+      candidateTestId:
+        type: integer
+        format: int64
+      countOfViolations:
+        type: integer
+        format: int64
+      initialLost:
+        type: integer
+        format: int64
+      intermediateLost:
+        type: integer
+        format: int64
+      isInternalTest:
+        type: boolean
+      isReattemptAllowed:
+        type: boolean
+      isShowDelayNotification:
+        type: boolean
+      isTestAttempted:
+        type: boolean
+      isTestSubmitted:
+        type: boolean
+      isTrainingTest:
+        type: boolean
+      percentile:
+        type: string
+      reportFlag:
+        type: boolean
+      securedMarks:
+        type: number
+        format: double
+      showReportOnCompletion:
+        type: boolean
+      slotEndTime:
+        type: string
+      slotStartDate:
+        type: string
+      slotStartTime:
+        type: string
+      status:
+        type: string
+      suppressAutoTestSubmission:
+        type: boolean
+      testDuration:
+        type: string
+      testEndDate:
+        type: string
+        format: date-time
+      testId:
+        type: integer
+        format: int64
+      testIsActive:
+        type: boolean
+      testName:
+        type: string
+      testRemainingTime:
+        type: integer
+        format: int64
+      testStartDate:
+        type: string
+        format: date-time
+      testStartTime:
+        type: integer
+        format: int64
+      testTag:
+        type: string
+      testTimerLeft:
+        type: integer
+        format: int64
+      testUrl:
+        type: string
+    title: CandidateAssignedTestResponseDto
+  CandidateCourseProgressMapping:
+    type: object
+    properties:
+      assignmentDescription:
+        type: string
+      assignmentRemarks:
+        type: string
+      countOfReattempt:
+        type: integer
+        format: int64
+      courseAssignmentId:
+        type: integer
+        format: int64
+      courseContentId:
+        type: integer
+        format: int64
+      courseTestId:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      id:
+        type: integer
+        format: int64
+      isActive:
+        type: boolean
+      isCompleted:
+        type: boolean
+      marksSecured:
+        type: integer
+        format: int64
+      totalTime:
+        type: integer
+        format: int64
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CandidateCourseProgressMapping
+  CandidateCourseProgressMappingDTO:
+    type: object
+    properties:
+      assignmentDescription:
+        type: string
+      assignmentRemarks:
+        type: string
+      courseAssignmentId:
+        type: integer
+        format: int64
+      courseContentId:
+        type: integer
+        format: int64
+      courseTestId:
+        type: integer
+        format: int64
+      id:
+        type: integer
+        format: int64
+      isActive:
+        type: boolean
+      isCompleted:
+        type: boolean
+      marksSecured:
+        type: integer
+        format: int64
+      totalTime:
+        type: integer
+        format: int64
+    title: CandidateCourseProgressMappingDTO
+  CandidateSectionalReport:
+    type: object
+    properties:
+      attempted:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      optionalQuestions:
+        type: integer
+        format: int64
+      questions:
+        type: integer
+        format: int64
+      sectionCutOffMarks:
+        type: integer
+        format: int64
+      sectionId:
+        type: integer
+        format: int64
+      sectionName:
+        type: string
+      sectionalReportId:
+        type: integer
+        format: int64
+      securedMarks:
+        type: number
+        format: double
+      totalMarks:
+        type: integer
+        format: int64
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CandidateSectionalReport
+  CandidateTestDTO:
+    type: object
+    properties:
+      candidateTestId:
+        type: integer
+        format: int64
+      comments:
+        type: string
+      countOfViolations:
+        type: integer
+        format: int64
+      isTestAttempted:
+        type: boolean
+      isTestSubmitted:
+        type: boolean
+      testId:
+        type: integer
+        format: int64
+      testTimerLeft:
+        type: integer
+        format: int64
+      timeTaken:
+        type: integer
+        format: int64
+      userId:
+        type: integer
+        format: int64
+      userIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      userSearchParams:
+        $ref: '#/definitions/UserSearchRequestDTO'
+    title: CandidateTestDTO
+  CandidateTestModel:
+    type: object
+    properties:
+      candidateDetails:
+        $ref: '#/definitions/UserDetailsModel'
+      candidateTestId:
+        type: integer
+        format: int64
+      comments:
+        type: string
+      countOfViolations:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      initialLost:
+        type: integer
+        format: int64
+      intermediateLost:
+        type: integer
+        format: int64
+      invigilatorEmail:
+        type: string
+      isActive:
+        type: boolean
+      isTestAttempted:
+        type: boolean
+      isTestSubmitted:
+        type: boolean
+      newEvaluationSchemeEnabled:
+        type: boolean
+      newEvaluationSchemeSectionWiseSecuredMarks:
+        type: string
+      newEvaluationSchemeSecuredMarks:
+        type: number
+        format: double
+      percentile:
+        type: string
+      sectionwiseSecuredMarks:
+        type: string
+      securedMarks:
+        type: number
+        format: double
+      status:
+        type: string
+      suppressAutoTestSubmission:
+        type: boolean
+      test:
+        $ref: '#/definitions/TestMasterModel'
+      testStartTime:
+        type: integer
+        format: int64
+      testTimerLeft:
+        type: integer
+        format: int64
+      testTotalMarks:
+        type: integer
+        format: int64
+      timeTaken:
+        type: integer
+        format: int64
+      timerLastUpdatedTime:
+        type: integer
+        format: int64
+      totalCorrect:
+        type: integer
+        format: int32
+      totalQuestionCount:
+        type: integer
+        format: int32
+      totalQuestionsAttempted:
+        type: integer
+        format: int32
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CandidateTestModel
+  CandidateTestReport:
+    type: object
+    properties:
+      attempted:
+        type: integer
+        format: int64
+      candidateReportId:
+        type: integer
+        format: int64
+      candidateTestId:
+        type: integer
+        format: int64
+      correct:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      evaluationPending:
+        type: integer
+        format: int64
+      isActive:
+        type: boolean
+      sections:
+        type: array
+        items:
+          $ref: '#/definitions/CandidateSectionalReport'
+      securedMarks:
+        type: number
+        format: double
+      testName:
+        type: string
+      totalMarks:
+        type: integer
+        format: int64
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CandidateTestReport
+  CandidateTestReportDTO:
+    type: object
+    properties:
+      candidateReportId:
+        type: integer
+        format: int64
+      candidateTestId:
+        type: integer
+        format: int64
+      evaluationPending:
+        type: integer
+        format: int64
+      percentile:
+        type: string
+      sections:
+        type: array
+        items:
+          $ref: '#/definitions/CandidateSectionalReport'
+      securedMarks:
+        type: number
+        format: double
+      testName:
+        type: string
+      totalMarks:
+        type: integer
+        format: int64
+      totalQuestionCorrect:
+        type: integer
+        format: int32
+      totalQuestionCount:
+        type: integer
+        format: int32
+      totalQuestionsAttempted:
+        type: integer
+        format: int32
+    title: CandidateTestReportDTO
+  CandidateTestResponseDTO:
+    type: object
+    properties:
+      candidateDetails:
+        $ref: '#/definitions/UserDetailsModel'
+      candidateTestId:
+        type: integer
+        format: int64
+      comments:
+        type: string
+      countOfViolations:
+        type: integer
+        format: int64
+      initialLost:
+        type: integer
+        format: int64
+      intermediateLost:
+        type: integer
+        format: int64
+      invigilatorEmail:
+        type: string
+      isShowDelayNotification:
+        type: boolean
+      isTestAttempted:
+        type: boolean
+      isTestSubmitted:
+        type: boolean
+      sectionwiseSecuredMarks:
+        type: string
+      testMaster:
+        $ref: '#/definitions/TestMasterResponseDTO'
+      testStartTime:
+        type: integer
+        format: int64
+      timeTaken:
+        type: integer
+        format: int64
+      totalCorrect:
+        type: integer
+        format: int32
+      totalQuestionCount:
+        type: integer
+        format: int32
+      totalQuestionsAttempted:
+        type: integer
+        format: int32
+    title: CandidateTestResponseDTO
+  CandidateTestStatusDTO:
+    type: object
+    properties:
+      cancelledCount:
+        type: integer
+        format: int32
+      evaluationDoneCount:
+        type: integer
+        format: int32
+      evaluationPendingCount:
+        type: integer
+        format: int32
+      notSubmittedCount:
+        type: integer
+        format: int32
+      unattemptedCount:
+        type: integer
+        format: int32
+    title: CandidateTestStatusDTO
+  CandidateTestSuppressAutoDto:
+    type: object
+    properties:
+      action:
+        type: boolean
+      candidateTestIds:
+        type: array
+        items:
+          type: integer
+          format: int64
+      constantId:
+        type: integer
+        format: int32
+      userId:
+        type: integer
+        format: int64
+    title: CandidateTestSuppressAutoDto
+  CandidateTestTimeDetailsDto:
+    type: object
+    properties:
+      countOfViolations:
+        type: integer
+        format: int64
+      initialLost:
+        type: integer
+        format: int64
+      intermediateLost:
+        type: integer
+        format: int64
+      isShowDelayNotification:
+        type: boolean
+      testDuration:
+        type: string
+      testTimerLeft:
+        type: integer
+        format: int64
+      timeTaken:
+        type: integer
+        format: int64
+    title: CandidateTestTimeDetailsDto
+  CandidateUpdateRequestDTO:
+    type: object
+    properties:
+      cancellationComment:
+        type: string
+      candidateAction:
+        type: integer
+        format: int32
+      candidateTestIds:
+        type: array
+        items:
+          type: integer
+          format: int64
+    title: CandidateUpdateRequestDTO
+  CandidatesDetailDto:
+    type: object
+    properties:
+      candidateTestId:
+        type: integer
+        format: int64
+      collegeName:
+        type: string
+      comments:
+        type: string
+      contact:
+        type: string
+      email:
+        type: string
+      firstName:
+        type: string
+      hasSubjectiveOrPractical:
+        type: boolean
+      invigilatorEmail:
+        type: string
+      isActive:
+        type: boolean
+      isTestActive:
+        type: boolean
+      isTestAttempted:
+        type: boolean
+      isTestSubmitted:
+        type: boolean
+      lastName:
+        type: string
+      lastUpdatedTime:
+        type: string
+        format: date-time
+      lastUpdatedTimeString:
+        type: string
+      newEvaluationSchemeEnabled:
+        type: boolean
+      newEvaluationSchemeSectionWiseSecuredMarks:
+        type: string
+      newEvaluationSchemeSecuredMarks:
+        type: number
+        format: double
+      percentile:
+        type: string
+      sectionwiseSecuredMarks:
+        type: string
+      securedMarks:
+        type: number
+        format: double
+      skillCentreId:
+        type: integer
+        format: int64
+      status:
+        type: string
+      suppressAutoTestSubmission:
+        type: boolean
+      testEndDate:
+        type: string
+        format: date-time
+      testEndDateString:
+        type: string
+      testId:
+        type: integer
+        format: int64
+      testName:
+        type: string
+      testStartDate:
+        type: string
+        format: date-time
+      testStartDateString:
+        type: string
+      timeTaken:
+        type: integer
+        format: int64
+      totalCorrect:
+        type: integer
+        format: int32
+      totalQuestionCount:
+        type: integer
+        format: int32
+      totalQuestionsAttempted:
+        type: integer
+        format: int32
+      university:
+        type: string
+    title: CandidatesDetailDto
+  ComprehensionAssocQuestionDTO:
+    type: object
+    properties:
+      assocQuestions:
+        type: array
+        items:
+          $ref: '#/definitions/QuestionMasterModel'
+      comprehensionDetails:
+        $ref: '#/definitions/ComprehensionQuestionDetailsModel'
+    title: ComprehensionAssocQuestionDTO
+  ComprehensionQuestionDTO:
+    type: object
+    properties:
+      comprehensionId:
+        type: integer
+        format: int64
+      description:
+        type: string
+      sectionTypeId:
+        type: integer
+        format: int64
+    title: ComprehensionQuestionDTO
+  ComprehensionQuestionDetailsModel:
+    type: object
+    properties:
+      comprehensionId:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      isActive:
+        type: boolean
+      sectionTypeId:
+        type: integer
+        format: int64
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: ComprehensionQuestionDetailsModel
+  ContentMasterDTO:
+    type: object
+    properties:
+      contentMasterId:
+        type: integer
+        format: int64
+      contentName:
+        type: string
+      contentType:
+        type: string
+      contentUrl:
+        type: string
+      description:
+        type: string
+      duration:
+        type: string
+      tags:
+        type: string
+    title: ContentMasterDTO
+  ContentMasterModel:
+    type: object
+    properties:
+      contentMasterId:
+        type: integer
+        format: int64
+      contentName:
+        type: string
+      contentType:
+        type: string
+      contentUrl:
+        type: string
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      duration:
+        type: string
+      isActive:
+        type: boolean
+      tags:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: ContentMasterModel
+  CourseAnalyticsResponseDto:
+    type: object
+    properties:
+      candidatesCompleted:
+        type: integer
+        format: int64
+      candidatesInProgress:
+        type: integer
+        format: int64
+      candidatesNotStarted:
+        type: integer
+        format: int64
+      expiredCoursesCount:
+        type: integer
+        format: int64
+      totalCandidates:
+        type: integer
+        format: int64
+    title: CourseAnalyticsResponseDto
+  CourseAssignmentDTO:
+    type: object
+    properties:
+      assignmentMasterModel:
+        $ref: '#/definitions/AssignmentMasterModel'
+      assignmentRemarks:
+        type: string
+      courseAssignmentId:
+        type: integer
+        format: int64
+      courseCandidateId:
+        type: integer
+        format: int64
+      orderNumber:
+        type: integer
+        format: int32
+      securedMarks:
+        type: integer
+        format: int64
+    title: CourseAssignmentDTO
+  CourseAssignmentModel:
+    type: object
+    properties:
+      assignmentMasterModel:
+        $ref: '#/definitions/AssignmentMasterModel'
+      courseAssignmentId:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      orderNumber:
+        type: integer
+        format: int32
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CourseAssignmentModel
+  CourseCandidateDTO:
+    type: object
+    properties:
+      courseCandidateId:
+        type: integer
+        format: int64
+      courseCandidateIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      courseMasterId:
+        type: integer
+        format: int64
+      courseTimePeriod:
+        type: integer
+        format: int64
+      endDateTime:
+        type: string
+        format: date-time
+      isCompleted:
+        type: boolean
+      isStarted:
+        type: boolean
+      startDateTime:
+        type: string
+        format: date-time
+      trainerComments:
+        type: string
+      userId:
+        type: integer
+        format: int64
+      userIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      userSearchParams:
+        $ref: '#/definitions/UserSearchRequestDTO'
+    title: CourseCandidateDTO
+  CourseCandidateModel:
+    type: object
+    properties:
+      assignmentUrl:
+        type: string
+      attemptedEndDateTime:
+        type: string
+        format: date-time
+      attemptedStartDateTime:
+        type: string
+        format: date-time
+      candidateCourseProgressMapping:
+        type: array
+        items:
+          $ref: '#/definitions/CandidateCourseProgressMapping'
+      candidateDetails:
+        $ref: '#/definitions/UserDetailsModel'
+      course:
+        $ref: '#/definitions/CourseMasterModel'
+      courseCandidateId:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      endDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      isCompleted:
+        type: boolean
+      isCourseExpired:
+        type: boolean
+      isManuallyCompleted:
+        type: boolean
+      isStarted:
+        type: boolean
+      percentageCompletion:
+        type: integer
+        format: int64
+      startDateTime:
+        type: string
+        format: date-time
+      status:
+        type: string
+      totalTimeTaken:
+        type: integer
+        format: int64
+      trainerComments:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CourseCandidateModel
+  CourseCandidateReportResponseDto:
+    type: object
+    properties:
+      assignmentUrl:
+        type: string
+      candidateCourseProgress:
+        type: array
+        items:
+          $ref: '#/definitions/CandidateCourseProgressMapping'
+      candidateTestModel:
+        type: array
+        items:
+          $ref: '#/definitions/CandidateTestModel'
+      isCompleted:
+        type: boolean
+      isStarted:
+        type: boolean
+      percentageCompletion:
+        type: integer
+        format: int64
+      testReports:
+        type: array
+        items:
+          $ref: '#/definitions/CandidateTestReport'
+    title: CourseCandidateReportResponseDto
+  CourseCandidatesResponseDTO:
+    type: object
+    properties:
+      assignmentUrl:
+        type: string
+      attemptedEndDateTime:
+        type: string
+        format: date-time
+      attemptedStartDateTime:
+        type: string
+        format: date-time
+      candidateCourseProgressMapping:
+        type: array
+        items:
+          $ref: '#/definitions/CandidateCourseProgressMappingDTO'
+      candidateDetails:
+        $ref: '#/definitions/UserDetailsModel'
+      courseCandidateId:
+        type: integer
+        format: int64
+      courses:
+        $ref: '#/definitions/CourseMasterResponseDTO'
+      endDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      isCompleted:
+        type: boolean
+      isCourseExpired:
+        type: boolean
+      isManuallyCompleted:
+        type: boolean
+      isStarted:
+        type: boolean
+      percentageCompletedAssignment:
+        type: integer
+        format: int64
+      percentageCompletedContent:
+        type: integer
+        format: int64
+      percentageCompletedTest:
+        type: integer
+        format: int64
+      percentageCompletion:
+        type: integer
+        format: int64
+      startDateTime:
+        type: string
+        format: date-time
+      status:
+        type: string
+      totalTimeTaken:
+        type: integer
+        format: int64
+      trainerComments:
+        type: string
+    title: CourseCandidatesResponseDTO
+  CourseCertificateResponseDTO:
+    type: object
+    properties:
+      attemptedEndDateTime:
+        type: string
+        format: date-time
+      courseName:
+        type: string
+      learnerName:
+        type: string
+    title: CourseCertificateResponseDTO
+  CourseContentDTO:
+    type: object
+    properties:
+      contentMaster:
+        $ref: '#/definitions/ContentMasterModel'
+      courseContentId:
+        type: integer
+        format: int64
+      orderNumber:
+        type: integer
+        format: int32
+    title: CourseContentDTO
+  CourseContentModel:
+    type: object
+    properties:
+      contentMaster:
+        $ref: '#/definitions/ContentMasterModel'
+      courseContentId:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      orderNumber:
+        type: integer
+        format: int32
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CourseContentModel
+  CourseMasterDTO:
+    type: object
+    properties:
+      assignments:
+        type: array
+        items:
+          $ref: '#/definitions/CourseAssignmentDTO'
+      categoryId:
+        type: integer
+        format: int64
+      content:
+        type: array
+        items:
+          $ref: '#/definitions/CourseContentDTO'
+      courseMasterId:
+        type: integer
+        format: int64
+      courseName:
+        type: string
+      courseTimePeriod:
+        type: integer
+        format: int64
+      description:
+        type: string
+      duration:
+        type: integer
+        format: int64
+      hasAssignment:
+        type: boolean
+      hasTest:
+        type: boolean
+      isAssignmentAdded:
+        type: boolean
+      isContentAdded:
+        type: boolean
+      isTestAdded:
+        type: boolean
+      tags:
+        type: string
+      tests:
+        type: array
+        items:
+          $ref: '#/definitions/CourseTestDTO'
+      thumbnailUrl:
+        type: string
+    title: CourseMasterDTO
+  CourseMasterModel:
+    type: object
+    properties:
+      assignments:
+        type: array
+        items:
+          $ref: '#/definitions/CourseAssignmentModel'
+      categoryId:
+        type: integer
+        format: int64
+      contents:
+        type: array
+        items:
+          $ref: '#/definitions/CourseContentModel'
+      courseMasterId:
+        type: integer
+        format: int64
+      courseName:
+        type: string
+      courseTimePeriod:
+        type: integer
+        format: int64
+      courseTimeSpent:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      duration:
+        type: integer
+        format: int64
+      hasAssignment:
+        type: boolean
+      hasTest:
+        type: boolean
+      isActive:
+        type: boolean
+      tags:
+        type: string
+      tests:
+        type: array
+        items:
+          $ref: '#/definitions/CourseTestModel'
+      thumbnailUrl:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CourseMasterModel
+  CourseMasterResponseDTO:
+    type: object
+    properties:
+      assignments:
+        type: array
+        items:
+          $ref: '#/definitions/CourseAssignmentModel'
+      categoryId:
+        type: integer
+        format: int64
+      contents:
+        type: array
+        items:
+          $ref: '#/definitions/CourseContentModel'
+      courseMasterId:
+        type: integer
+        format: int64
+      courseName:
+        type: string
+      courseTimePeriod:
+        type: integer
+        format: int64
+      courseTimeSpent:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      duration:
+        type: integer
+        format: int64
+      hasAssignment:
+        type: boolean
+      hasTest:
+        type: boolean
+      isActive:
+        type: boolean
+      tags:
+        type: string
+      tests:
+        type: array
+        items:
+          $ref: '#/definitions/CourseTestResponseDTO'
+      thumbnailUrl:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CourseMasterResponseDTO
+  CourseProgressDTO:
+    type: object
+    properties:
+      assignmentDescription:
+        type: string
+      courseAssignmentId:
+        type: integer
+        format: int64
+      courseCandidateId:
+        type: integer
+        format: int64
+      courseContentId:
+        type: integer
+        format: int64
+      courseMasterId:
+        type: integer
+        format: int64
+      courseTestId:
+        type: integer
+        format: int64
+      isAssignment:
+        type: boolean
+      isCompleted:
+        type: boolean
+      isContent:
+        type: boolean
+      isTest:
+        type: boolean
+      totalTime:
+        type: integer
+        format: int64
+    title: CourseProgressDTO
+  CourseSearchRequestDTO:
+    type: object
+    properties:
+      categoryId:
+        type: integer
+        format: int64
+      isCompleted:
+        type: boolean
+      isCourseExpired:
+        type: boolean
+      pageNumber:
+        type: integer
+        format: int32
+      pageSize:
+        type: integer
+        format: int32
+      searchParam:
+        type: string
+      userId:
+        type: integer
+        format: int64
+      year:
+        type: integer
+        format: int64
+    title: CourseSearchRequestDTO
+  CourseTestDTO:
+    type: object
+    properties:
+      courseTestId:
+        type: integer
+        format: int64
+      isCompleted:
+        type: boolean
+      orderNumber:
+        type: integer
+        format: int32
+      testMaster:
+        $ref: '#/definitions/TestMasterModel'
+    title: CourseTestDTO
+  CourseTestModel:
+    type: object
+    properties:
+      courseTestId:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      isCompleted:
+        type: boolean
+      orderNumber:
+        type: integer
+        format: int32
+      testMaster:
+        $ref: '#/definitions/TestMasterModel'
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: CourseTestModel
+  CourseTestResponseDTO:
+    type: object
+    properties:
+      courseTestId:
+        type: integer
+        format: int64
+      isCompleted:
+        type: boolean
+      orderNumber:
+        type: integer
+        format: int32
+      testMaster:
+        $ref: '#/definitions/TestMasterResponseDTO'
+    title: CourseTestResponseDTO
+  DashboardGraphStatsResponseDTO:
+    type: object
+    properties:
+      totalAbsentCandidates:
+        type: integer
+        format: int64
+      totalCampus:
+        type: integer
+        format: int32
+      totalCancelledTest:
+        type: integer
+        format: int64
+      totalSkillCentre:
+        type: integer
+        format: int32
+      totalTest:
+        type: integer
+        format: int32
+      totalTestInEvaluationDone:
+        type: integer
+        format: int64
+      totalTestInEvaluationPending:
+        type: integer
+        format: int64
+      totalUnattemptedTest:
+        type: integer
+        format: int32
+    title: DashboardGraphStatsResponseDTO
+  DashboardTabularDataResponseDTO:
+    type: object
+    properties:
+      absentCandidates:
+        type: integer
+        format: int64
+      cancelled:
+        type: integer
+        format: int64
+      course:
+        type: string
+      evaluationDone:
+        type: integer
+        format: int64
+      evaluationPending:
+        type: integer
+        format: int64
+      examDate:
+        type: string
+        format: date
+      examDateInString:
+        type: string
+      skillCentre:
+        type: string
+      totalStudents:
+        type: integer
+        format: int32
+      unattempted:
+        type: integer
+        format: int64
+    title: DashboardTabularDataResponseDTO
+  DashboardTabularRequestDTO:
+    type: object
+    properties:
+      courseId:
+        type: integer
+        format: int64
+      endDate:
+        type: string
+        format: date-time
+      pageNumber:
+        type: integer
+        format: int32
+      pageSize:
+        type: integer
+        format: int32
+      skillCentreId:
+        type: integer
+        format: int64
+      startDate:
+        type: string
+        format: date-time
+    title: DashboardTabularRequestDTO
+  DownloadExcelResponseDTO:
+    type: object
+    properties:
+      courseName:
+        type: string
+      email:
+        type: string
+      endTime:
+        type: string
+      examDate:
+        type: string
+      fatherName:
+        type: string
+      firstName:
+        type: string
+      password:
+        type: string
+      skillCentreId:
+        type: integer
+        format: int64
+      startTime:
+        type: string
+      testName:
+        type: string
+      userName:
+        type: string
+    title: DownloadExcelResponseDTO
+  EventEmailModel:
+    type: object
+    properties:
+      affectedUser:
+        type: integer
+        format: int32
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      emailCCList:
+        type: string
+      emailToList:
+        type: string
+      eventName:
+        type: string
+      id:
+        type: integer
+        format: int32
+      isActive:
+        type: boolean
+      subject:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: EventEmailModel
+  EventLoggingModel:
+    type: object
+    properties:
+      comments:
+        type: string
+      constantId:
+        type: integer
+        format: int32
+      createdDateTime:
+        type: string
+        format: date-time
+      id:
+        type: integer
+        format: int32
+      read:
+        type: boolean
+      statusId:
+        type: integer
+        format: int32
+      testId:
+        type: integer
+        format: int64
+      userId:
+        type: integer
+        format: int64
+    title: EventLoggingModel
+  EventMailDto:
+    type: object
+    properties:
+      eventName:
+        type: string
+      testName:
+        type: string
+      userId:
+        type: integer
+        format: int64
+      userName:
+        type: string
+    title: EventMailDto
+  ExamEvaluationResponseDto:
+    type: object
+    properties:
+      examDoneCount:
+        type: integer
+        format: int64
+      examPendingCount:
+        type: integer
+        format: int64
+      invigilatorEmail:
+        type: string
+      name:
+        type: string
+    title: ExamEvaluationResponseDto
+  File:
+    type: object
+    properties:
+      absolute:
+        type: boolean
+      absoluteFile:
+        $ref: '#/definitions/File'
+      absolutePath:
+        type: string
+      canonicalFile:
+        $ref: '#/definitions/File'
+      canonicalPath:
+        type: string
+      directory:
+        type: boolean
+      file:
+        type: boolean
+      freeSpace:
+        type: integer
+        format: int64
+      hidden:
+        type: boolean
+      name:
+        type: string
+      parent:
+        type: string
+      parentFile:
+        $ref: '#/definitions/File'
+      path:
+        type: string
+      totalSpace:
+        type: integer
+        format: int64
+      usableSpace:
+        type: integer
+        format: int64
+    title: File
+  ForgotPasswordDto:
+    type: object
+    properties:
+      email:
+        type: string
+      newPassword:
+        type: string
+      resetPasswordToken:
+        type: string
+    title: ForgotPasswordDto
+  GenericResponseDto«AssignedCoursesResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/AssignedCoursesResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«AssignedCoursesResponseDTO»
+  GenericResponseDto«AssignmentMasterModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/AssignmentMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«AssignmentMasterModel»
+  GenericResponseDto«BatchCandidateModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/BatchCandidateModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«BatchCandidateModel»
+  GenericResponseDto«BatchCourseModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/BatchCourseModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«BatchCourseModel»
+  GenericResponseDto«BatchMasterModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/BatchMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«BatchMasterModel»
+  GenericResponseDto«CampusMasterModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CampusMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CampusMasterModel»
+  GenericResponseDto«CampusReportDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CampusReportDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CampusReportDTO»
+  GenericResponseDto«CandidateAnswerResponseDto»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CandidateAnswerResponseDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CandidateAnswerResponseDto»
+  GenericResponseDto«CandidateAssignedTestResponseDto»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CandidateAssignedTestResponseDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CandidateAssignedTestResponseDto»
+  GenericResponseDto«CandidateCourseProgressMapping»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CandidateCourseProgressMapping'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CandidateCourseProgressMapping»
+  GenericResponseDto«CandidateTestModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CandidateTestModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CandidateTestModel»
+  GenericResponseDto«CandidateTestReportDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CandidateTestReportDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CandidateTestReportDTO»
+  GenericResponseDto«CandidateTestResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CandidateTestResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CandidateTestResponseDTO»
+  GenericResponseDto«CandidateTestStatusDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CandidateTestStatusDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CandidateTestStatusDTO»
+  GenericResponseDto«CandidateTestTimeDetailsDto»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CandidateTestTimeDetailsDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CandidateTestTimeDetailsDto»
+  GenericResponseDto«ComprehensionAssocQuestionDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/ComprehensionAssocQuestionDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«ComprehensionAssocQuestionDTO»
+  GenericResponseDto«ComprehensionQuestionDetailsModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/ComprehensionQuestionDetailsModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«ComprehensionQuestionDetailsModel»
+  GenericResponseDto«ContentMasterModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/ContentMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«ContentMasterModel»
+  GenericResponseDto«CourseAnalyticsResponseDto»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CourseAnalyticsResponseDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CourseAnalyticsResponseDto»
+  GenericResponseDto«CourseCandidateModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CourseCandidateModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CourseCandidateModel»
+  GenericResponseDto«CourseCandidateReportResponseDto»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CourseCandidateReportResponseDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CourseCandidateReportResponseDto»
+  GenericResponseDto«CourseCandidatesResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CourseCandidatesResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CourseCandidatesResponseDTO»
+  GenericResponseDto«CourseCertificateResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CourseCertificateResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CourseCertificateResponseDTO»
+  GenericResponseDto«CourseMasterModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CourseMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CourseMasterModel»
+  GenericResponseDto«CourseMasterResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/CourseMasterResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«CourseMasterResponseDTO»
+  GenericResponseDto«DashboardGraphStatsResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/DashboardGraphStatsResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«DashboardGraphStatsResponseDTO»
+  GenericResponseDto«EventEmailModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/EventEmailModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«EventEmailModel»
+  GenericResponseDto«ForgotPasswordDto»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/ForgotPasswordDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«ForgotPasswordDto»
+  GenericResponseDto«List«AssignmentMasterModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/AssignmentMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«AssignmentMasterModel»»
+  GenericResponseDto«List«BatchCandidateModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/BatchCandidateModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«BatchCandidateModel»»
+  GenericResponseDto«List«BatchCourseModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/BatchCourseModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«BatchCourseModel»»
+  GenericResponseDto«List«BatchMasterModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/BatchMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«BatchMasterModel»»
+  GenericResponseDto«List«BatchRegisteredUserDetailsDTO»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/BatchRegisteredUserDetailsDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«BatchRegisteredUserDetailsDTO»»
+  GenericResponseDto«List«CampusMasterModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/CampusMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«CampusMasterModel»»
+  GenericResponseDto«List«CampusTestDTO»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/CampusTestDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«CampusTestDTO»»
+  GenericResponseDto«List«CandidateAssignedTestResponseDto»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/CandidateAssignedTestResponseDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«CandidateAssignedTestResponseDto»»
+  GenericResponseDto«List«CandidateTestModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/CandidateTestModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«CandidateTestModel»»
+  GenericResponseDto«List«ComprehensionAssocQuestionDTO»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/ComprehensionAssocQuestionDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«ComprehensionAssocQuestionDTO»»
+  GenericResponseDto«List«ComprehensionQuestionDetailsModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/ComprehensionQuestionDetailsModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«ComprehensionQuestionDetailsModel»»
+  GenericResponseDto«List«ContentMasterModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/ContentMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«ContentMasterModel»»
+  GenericResponseDto«List«CourseAssignmentModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/CourseAssignmentModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«CourseAssignmentModel»»
+  GenericResponseDto«List«CourseCandidateModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/CourseCandidateModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«CourseCandidateModel»»
+  GenericResponseDto«List«CourseContentModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/CourseContentModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«CourseContentModel»»
+  GenericResponseDto«List«CourseMasterModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/CourseMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«CourseMasterModel»»
+  GenericResponseDto«List«ExamEvaluationResponseDto»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/ExamEvaluationResponseDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«ExamEvaluationResponseDto»»
+  GenericResponseDto«List«LoginModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/LoginModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«LoginModel»»
+  GenericResponseDto«List«MovieAssocQuestionDTO»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/MovieAssocQuestionDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«MovieAssocQuestionDTO»»
+  GenericResponseDto«List«PermissionMasterModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/PermissionMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«PermissionMasterModel»»
+  GenericResponseDto«List«PracticalAnswerResponseDTO»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/PracticalAnswerResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«PracticalAnswerResponseDTO»»
+  GenericResponseDto«List«ProgrammingLanguageDTO»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/ProgrammingLanguageDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«ProgrammingLanguageDTO»»
+  GenericResponseDto«List«QuestionMasterModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/QuestionMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«QuestionMasterModel»»
+  GenericResponseDto«List«QuestionModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/QuestionModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«QuestionModel»»
+  GenericResponseDto«List«QuestionTypeMasterModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/QuestionTypeMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«QuestionTypeMasterModel»»
+  GenericResponseDto«List«RoleDto»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/RoleDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«RoleDto»»
+  GenericResponseDto«List«RoleResponseDTO»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/RoleResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«RoleResponseDTO»»
+  GenericResponseDto«List«SectionTypeMasterModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/SectionTypeMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«SectionTypeMasterModel»»
+  GenericResponseDto«List«SkillCentreModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/SkillCentreModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«SkillCentreModel»»
+  GenericResponseDto«List«SkillCentreNameDto»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/SkillCentreNameDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«SkillCentreNameDto»»
+  GenericResponseDto«List«SubjectiveQuestionAnswerResponseDTO»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/SubjectiveQuestionAnswerResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«SubjectiveQuestionAnswerResponseDTO»»
+  GenericResponseDto«List«TestMasterModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/TestMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«TestMasterModel»»
+  GenericResponseDto«List«UserAnalyticsModel»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          $ref: '#/definitions/UserAnalyticsModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«UserAnalyticsModel»»
+  GenericResponseDto«List«int»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
+          type: integer
+          format: int32
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«int»»
+  GenericResponseDto«List«string»»:
+    type: object
+    properties:
+      data:
+        type: array
+        items:
           type: string
-          example: Content-Type 'application/octet-stream' is not supported.
-        path:
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«List«string»»
+  GenericResponseDto«LoginModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/LoginModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«LoginModel»
+  'GenericResponseDto«Map«long,List«DownloadExcelResponseDTO»»»':
+    type: object
+    properties:
+      data:
+        type: object
+        additionalProperties:
+          type: array
+          items:
+            $ref: '#/definitions/DownloadExcelResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: 'GenericResponseDto«Map«long,List«DownloadExcelResponseDTO»»»'
+  'GenericResponseDto«Map«string,string»»':
+    type: object
+    properties:
+      data:
+        type: object
+        additionalProperties:
           type: string
-          example: /users
-      required: [
-        timestamp,
-        status,
-        error,
-        trace,
-        message,
-        path
-      ]
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: 'GenericResponseDto«Map«string,string»»'
+  GenericResponseDto«MovieAssocQuestionDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/MovieAssocQuestionDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«MovieAssocQuestionDTO»
+  GenericResponseDto«MovieQuestionDetailModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/MovieQuestionDetailModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«MovieQuestionDetailModel»
+  GenericResponseDto«PaginatedResponseDto«List«AllPaginatedTestDTO»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«AllPaginatedTestDTO»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«AllPaginatedTestDTO»»»
+  GenericResponseDto«PaginatedResponseDto«List«AssignmentMasterModel»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«AssignmentMasterModel»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«AssignmentMasterModel»»»
+  GenericResponseDto«PaginatedResponseDto«List«BatchMasterModel»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«BatchMasterModel»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«BatchMasterModel»»»
+  GenericResponseDto«PaginatedResponseDto«List«CandidateTestModel»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«CandidateTestModel»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«CandidateTestModel»»»
+  GenericResponseDto«PaginatedResponseDto«List«CandidatesDetailDto»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«CandidatesDetailDto»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«CandidatesDetailDto»»»
+  GenericResponseDto«PaginatedResponseDto«List«ContentMasterModel»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«ContentMasterModel»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«ContentMasterModel»»»
+  GenericResponseDto«PaginatedResponseDto«List«CourseCandidatesResponseDTO»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«CourseCandidatesResponseDTO»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: >-
+      GenericResponseDto«PaginatedResponseDto«List«CourseCandidatesResponseDTO»»»
+  GenericResponseDto«PaginatedResponseDto«List«CourseMasterModel»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«CourseMasterModel»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«CourseMasterModel»»»
+  GenericResponseDto«PaginatedResponseDto«List«DashboardTabularDataResponseDTO»»»:
+    type: object
+    properties:
+      data:
+        $ref: >-
+          #/definitions/PaginatedResponseDto«List«DashboardTabularDataResponseDTO»»
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: >-
+      GenericResponseDto«PaginatedResponseDto«List«DashboardTabularDataResponseDTO»»»
+  GenericResponseDto«PaginatedResponseDto«List«LoginModel»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«LoginModel»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«LoginModel»»»
+  GenericResponseDto«PaginatedResponseDto«List«PaginatedCandidatesResponseDTO»»»:
+    type: object
+    properties:
+      data:
+        $ref: >-
+          #/definitions/PaginatedResponseDto«List«PaginatedCandidatesResponseDTO»»
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: >-
+      GenericResponseDto«PaginatedResponseDto«List«PaginatedCandidatesResponseDTO»»»
+  GenericResponseDto«PaginatedResponseDto«List«PaginatedEmployeesResponseDTO»»»:
+    type: object
+    properties:
+      data:
+        $ref: >-
+          #/definitions/PaginatedResponseDto«List«PaginatedEmployeesResponseDTO»»
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: >-
+      GenericResponseDto«PaginatedResponseDto«List«PaginatedEmployeesResponseDTO»»»
+  GenericResponseDto«PaginatedResponseDto«List«PaginatedQuestionResponseDTO»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«PaginatedQuestionResponseDTO»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: >-
+      GenericResponseDto«PaginatedResponseDto«List«PaginatedQuestionResponseDTO»»»
+  GenericResponseDto«PaginatedResponseDto«List«QuestionMasterModel»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«QuestionMasterModel»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«QuestionMasterModel»»»
+  GenericResponseDto«PaginatedResponseDto«List«TestMasterModel»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«TestMasterModel»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«TestMasterModel»»»
+  GenericResponseDto«PaginatedResponseDto«List«TestTemplateResponseDTO»»»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/PaginatedResponseDto«List«TestTemplateResponseDTO»»'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«PaginatedResponseDto«List«TestTemplateResponseDTO»»»
+  GenericResponseDto«ProgrammingLanguageDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/ProgrammingLanguageDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«ProgrammingLanguageDTO»
+  GenericResponseDto«QuestionCountDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/QuestionCountDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«QuestionCountDTO»
+  GenericResponseDto«QuestionMasterModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/QuestionMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«QuestionMasterModel»
+  GenericResponseDto«QuestionUploadResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/QuestionUploadResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«QuestionUploadResponseDTO»
+  GenericResponseDto«RoleDto»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/RoleDto'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«RoleDto»
+  GenericResponseDto«RoleMasterModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/RoleMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«RoleMasterModel»
+  GenericResponseDto«SectionTypeMasterModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/SectionTypeMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«SectionTypeMasterModel»
+  GenericResponseDto«SkillCentreModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/SkillCentreModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«SkillCentreModel»
+  GenericResponseDto«SubjectiveQuestionAnswerResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/SubjectiveQuestionAnswerResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«SubjectiveQuestionAnswerResponseDTO»
+  GenericResponseDto«TestMasterModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/TestMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«TestMasterModel»
+  GenericResponseDto«TestMasterResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/TestMasterResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«TestMasterResponseDTO»
+  GenericResponseDto«TestSummaryResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/TestSummaryResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«TestSummaryResponseDTO»
+  GenericResponseDto«TestTemplateMasterModel»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/TestTemplateMasterModel'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«TestTemplateMasterModel»
+  GenericResponseDto«TestTemplateResponseDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/TestTemplateResponseDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«TestTemplateResponseDTO»
+  GenericResponseDto«UpdatePasswordDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/UpdatePasswordDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«UpdatePasswordDTO»
+  GenericResponseDto«UpdateRemainingTimeDTO»:
+    type: object
+    properties:
+      data:
+        $ref: '#/definitions/UpdateRemainingTimeDTO'
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«UpdateRemainingTimeDTO»
+  GenericResponseDto«boolean»:
+    type: object
+    properties:
+      data:
+        type: boolean
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«boolean»
+  GenericResponseDto«object»:
+    type: object
+    properties:
+      data:
+        type: object
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«object»
+  GenericResponseDto«string»:
+    type: object
+    properties:
+      data:
+        type: string
+      details:
+        type: string
+      isSuccess:
+        type: boolean
+      message:
+        type: string
+      timestamp:
+        type: integer
+        format: int64
+    title: GenericResponseDto«string»
+  InputStream:
+    type: object
+    title: InputStream
+  InputStreamResource:
+    type: object
+    properties:
+      description:
+        type: string
+      file:
+        $ref: '#/definitions/File'
+      filename:
+        type: string
+      inputStream:
+        $ref: '#/definitions/InputStream'
+      open:
+        type: boolean
+      readable:
+        type: boolean
+      uri:
+        $ref: '#/definitions/URI'
+      url:
+        $ref: '#/definitions/URL'
+    title: InputStreamResource
+  InvigilatorAssignmentDTO:
+    type: object
+    properties:
+      email:
+        type: string
+      testCandidateIds:
+        type: array
+        items:
+          type: integer
+          format: int64
+    title: InvigilatorAssignmentDTO
+  JwtRequest:
+    type: object
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    title: JwtRequest
+  LoginModel:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      password:
+        type: string
+      resetPasswordToken:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+      userDetails:
+        $ref: '#/definitions/UserDetailsModel'
+      userId:
+        type: integer
+        format: int64
+      userName:
+        type: string
+    title: LoginModel
+  'Map«long,List«DownloadExcelResponseDTO»»':
+    type: object
+    title: 'Map«long,List«DownloadExcelResponseDTO»»'
+    additionalProperties:
+      $ref: '#/definitions/List'
+  'Map«string,string»':
+    type: object
+    title: 'Map«string,string»'
+    additionalProperties:
+      type: string
+  MovieAssocQuestionDTO:
+    type: object
+    properties:
+      assocQuestions:
+        type: array
+        items:
+          $ref: '#/definitions/QuestionMasterModel'
+      movieDetails:
+        $ref: '#/definitions/MovieQuestionDetailModel'
+    title: MovieAssocQuestionDTO
+  MovieQuestionDTO:
+    type: object
+    properties:
+      description:
+        type: string
+      movieId:
+        type: integer
+        format: int64
+      movieLink:
+        type: string
+      movieName:
+        type: string
+      sectionTypeId:
+        type: integer
+        format: int64
+    title: MovieQuestionDTO
+  MovieQuestionDetailModel:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      isActive:
+        type: boolean
+      movieId:
+        type: integer
+        format: int64
+      movieLink:
+        type: string
+      movieName:
+        type: string
+      sectionTypeId:
+        type: integer
+        format: int64
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: MovieQuestionDetailModel
+  OptionMasterModel:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      isCorrect:
+        type: boolean
+      optionDescription:
+        type: string
+      optionMasterId:
+        type: integer
+        format: int64
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: OptionMasterModel
+  OptionMasterResponseDTO:
+    type: object
+    properties:
+      optionDescription:
+        type: string
+      optionMasterId:
+        type: integer
+        format: int64
+    title: OptionMasterResponseDTO
+  PaginatedAllTestCandidateDTO:
+    type: object
+    properties:
+      campusMasterIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      endDate:
+        type: string
+        format: date-time
+      invigilatorEmail:
+        type: string
+      isEvaluatedPending:
+        type: boolean
+      pageNumber:
+        type: integer
+        format: int32
+      pageSize:
+        type: integer
+        format: int32
+      searchParam:
+        type: string
+      skillCentreIdList:
+        type: array
+        items:
+          type: integer
+          format: int64
+      startDate:
+        type: string
+        format: date-time
+      statusList:
+        type: array
+        items:
+          type: string
+      suppressAutoTestSubmission:
+        type: boolean
+    title: PaginatedAllTestCandidateDTO
+  PaginatedAllTestTemplateDTO:
+    type: object
+    properties:
+      courseId:
+        type: integer
+        format: int64
+      pageNumber:
+        type: integer
+        format: int32
+      pageSize:
+        type: integer
+        format: int32
+      searchParam:
+        type: string
+    title: PaginatedAllTestTemplateDTO
+  PaginatedCandidatesResponseDTO:
+    type: object
+    properties:
+      createdOnInString:
+        type: string
+      updatedOnInString:
+        type: string
+      user:
+        $ref: '#/definitions/LoginModel'
+    title: PaginatedCandidatesResponseDTO
+  PaginatedEmployeesResponseDTO:
+    type: object
+    properties:
+      createdOnInString:
+        type: string
+      employee:
+        $ref: '#/definitions/LoginModel'
+      updatedOnInString:
+        type: string
+    title: PaginatedEmployeesResponseDTO
+  PaginatedQuestionResponseDTO:
+    type: object
+    properties:
+      createdTimeInString:
+        type: string
+      question:
+        $ref: '#/definitions/QuestionMasterModel'
+    title: PaginatedQuestionResponseDTO
+  PaginatedResponseDto«List«AllPaginatedTestDTO»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/AllPaginatedTestDTO'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«AllPaginatedTestDTO»»
+  PaginatedResponseDto«List«AssignmentMasterModel»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/AssignmentMasterModel'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«AssignmentMasterModel»»
+  PaginatedResponseDto«List«BatchMasterModel»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/BatchMasterModel'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«BatchMasterModel»»
+  PaginatedResponseDto«List«CandidateTestModel»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/CandidateTestModel'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«CandidateTestModel»»
+  PaginatedResponseDto«List«CandidatesDetailDto»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/CandidatesDetailDto'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«CandidatesDetailDto»»
+  PaginatedResponseDto«List«ContentMasterModel»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/ContentMasterModel'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«ContentMasterModel»»
+  PaginatedResponseDto«List«CourseCandidatesResponseDTO»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/CourseCandidatesResponseDTO'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«CourseCandidatesResponseDTO»»
+  PaginatedResponseDto«List«CourseMasterModel»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/CourseMasterModel'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«CourseMasterModel»»
+  PaginatedResponseDto«List«DashboardTabularDataResponseDTO»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/DashboardTabularDataResponseDTO'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«DashboardTabularDataResponseDTO»»
+  PaginatedResponseDto«List«LoginModel»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/LoginModel'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«LoginModel»»
+  PaginatedResponseDto«List«PaginatedCandidatesResponseDTO»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/PaginatedCandidatesResponseDTO'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«PaginatedCandidatesResponseDTO»»
+  PaginatedResponseDto«List«PaginatedEmployeesResponseDTO»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/PaginatedEmployeesResponseDTO'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«PaginatedEmployeesResponseDTO»»
+  PaginatedResponseDto«List«PaginatedQuestionResponseDTO»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/PaginatedQuestionResponseDTO'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«PaginatedQuestionResponseDTO»»
+  PaginatedResponseDto«List«QuestionMasterModel»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/QuestionMasterModel'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«QuestionMasterModel»»
+  PaginatedResponseDto«List«TestMasterModel»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/TestMasterModel'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«TestMasterModel»»
+  PaginatedResponseDto«List«TestTemplateResponseDTO»»:
+    type: object
+    properties:
+      paginatedData:
+        type: array
+        items:
+          $ref: '#/definitions/TestTemplateResponseDTO'
+      totalPages:
+        type: integer
+        format: int32
+      totalRecords:
+        type: integer
+        format: int64
+    title: PaginatedResponseDto«List«TestTemplateResponseDTO»»
+  PaginatedTestDTO:
+    type: object
+    properties:
+      campusMasterId:
+        type: integer
+        format: int64
+      endDate:
+        type: string
+        format: date-time
+      isInternalTest:
+        type: boolean
+      isTrainingTest:
+        type: boolean
+      pageNumber:
+        type: integer
+        format: int32
+      pageSize:
+        type: integer
+        format: int32
+      searchParam:
+        type: string
+      startDate:
+        type: string
+        format: date-time
+    title: PaginatedTestDTO
+  PermissionDTO:
+    type: object
+    properties:
+      description:
+        type: string
+      isActive:
+        type: boolean
+      permissionCode:
+        type: string
+      permissionId:
+        type: integer
+        format: int64
+      permissionName:
+        type: string
+    title: PermissionDTO
+  PermissionMasterModel:
+    type: object
+    properties:
+      category:
+        type: string
+      description:
+        type: string
+      isActive:
+        type: boolean
+      isDefault:
+        type: boolean
+      permissionCode:
+        type: string
+      permissionId:
+        type: integer
+        format: int64
+      permissionName:
+        type: string
+    title: PermissionMasterModel
+  PracticalAnswerResponseDTO:
+    type: object
+    properties:
+      fileLink:
+        type: string
+      marks:
+        type: string
+      questionDescription:
+        type: string
+      securedMarks:
+        type: number
+        format: double
+    title: PracticalAnswerResponseDTO
+  ProgrammingLanguageDTO:
+    type: object
+    properties:
+      language:
+        type: string
+      programmingLanguageId:
+        type: integer
+        format: int32
+    title: ProgrammingLanguageDTO
+  ProgrammingLanguageModel:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      language:
+        type: string
+      programmingLanguageId:
+        type: integer
+        format: int32
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: ProgrammingLanguageModel
+  QuestionCountDTO:
+    type: object
+    properties:
+      activeQuestionCount:
+        type: integer
+        format: int64
+    title: QuestionCountDTO
+  QuestionDto:
+    type: object
+    properties:
+      comprehensionQuestionDetails:
+        $ref: '#/definitions/ComprehensionQuestionDetailsModel'
+      correctAnswer:
+        type: string
+      difficulty:
+        type: string
+      docUrl:
+        type: string
+      hasImage:
+        type: boolean
+      hasMovie:
+        type: boolean
+      hasMultipleAnswers:
+        type: boolean
+      hasWordLimit:
+        type: boolean
+      imageUrl:
+        type: string
+      isComprehensive:
+        type: boolean
+      isPractical:
+        type: boolean
+      isRichText:
+        type: boolean
+      isSubjective:
+        type: boolean
+      marks:
+        type: string
+      movieQuestionDetails:
+        $ref: '#/definitions/MovieQuestionDTO'
+      options:
+        type: array
+        items:
+          $ref: '#/definitions/OptionMasterModel'
+      programmingLanguageId:
+        type: integer
+        format: int32
+      questionDescription:
+        type: string
+      questionLevel:
+        type: string
+      questionMasterId:
+        type: integer
+        format: int64
+      questionOrder:
+        type: integer
+        format: int32
+      questionType:
+        $ref: '#/definitions/QuestionTypeMasterModel'
+      sectionTypeId:
+        type: integer
+        format: int64
+      tags:
+        type: string
+      wordLimit:
+        type: integer
+        format: int32
+    title: QuestionDto
+  QuestionMasterModel:
+    type: object
+    properties:
+      comprehensionQuestionDetails:
+        $ref: '#/definitions/ComprehensionQuestionDetailsModel'
+      correctAnswer:
+        type: string
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      difficulty:
+        type: string
+      docUrl:
+        type: string
+      hasImage:
+        type: boolean
+      hasMovie:
+        type: boolean
+      hasMultipleAnswers:
+        type: boolean
+      hasWordLimit:
+        type: boolean
+      imageUrl:
+        type: string
+      isActive:
+        type: boolean
+      isComprehensive:
+        type: boolean
+      isPractical:
+        type: boolean
+      isRichText:
+        type: boolean
+      isSubjective:
+        type: boolean
+      marks:
+        type: string
+      movieQuestionDetails:
+        $ref: '#/definitions/MovieQuestionDetailModel'
+      options:
+        type: array
+        items:
+          $ref: '#/definitions/OptionMasterModel'
+      programmingLanguage:
+        $ref: '#/definitions/ProgrammingLanguageModel'
+      questionDescription:
+        type: string
+      questionLevel:
+        type: string
+      questionMasterId:
+        type: integer
+        format: int64
+      questionType:
+        $ref: '#/definitions/QuestionTypeMasterModel'
+      sectionTypeId:
+        type: integer
+        format: int64
+      tags:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+      wordLimit:
+        type: integer
+        format: int32
+    title: QuestionMasterModel
+  QuestionMasterResponseDTO:
+    type: object
+    properties:
+      comprehensionQuestionDetails:
+        $ref: '#/definitions/ComprehensionQuestionDetailsModel'
+      difficulty:
+        type: string
+      docUrl:
+        type: string
+      hasImage:
+        type: boolean
+      hasMovie:
+        type: boolean
+      hasMultipleAnswers:
+        type: boolean
+      hasWordLimit:
+        type: boolean
+      imageUrl:
+        type: string
+      isComprehensive:
+        type: boolean
+      isRichText:
+        type: boolean
+      isSubjective:
+        type: boolean
+      marks:
+        type: string
+      movieQuestionDetails:
+        $ref: '#/definitions/MovieQuestionDetailModel'
+      options:
+        type: array
+        items:
+          $ref: '#/definitions/OptionMasterResponseDTO'
+      programmingLanguage:
+        $ref: '#/definitions/ProgrammingLanguageModel'
+      questionDescription:
+        type: string
+      questionLevel:
+        type: string
+      questionMasterId:
+        type: integer
+        format: int64
+      questionType:
+        $ref: '#/definitions/QuestionTypeMasterModel'
+      sectionTypeId:
+        type: integer
+        format: int64
+      tags:
+        type: string
+      wordLimit:
+        type: integer
+        format: int32
+    title: QuestionMasterResponseDTO
+  QuestionModel:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      questionId:
+        type: integer
+        format: int64
+      questionMaster:
+        $ref: '#/definitions/QuestionMasterModel'
+      questionOrder:
+        type: integer
+        format: int32
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: QuestionModel
+  QuestionResponseDTO:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      questionId:
+        type: integer
+        format: int64
+      questionMaster:
+        $ref: '#/definitions/QuestionMasterResponseDTO'
+      questionOrder:
+        type: integer
+        format: int32
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: QuestionResponseDTO
+  QuestionSearchRequestDTO:
+    type: object
+    properties:
+      difficultyLevel:
+        type: string
+      hasImage:
+        type: boolean
+      hasMovie:
+        type: boolean
+      isComprehensive:
+        type: boolean
+      pageNumber:
+        type: integer
+        format: int32
+      pageSize:
+        type: integer
+        format: int32
+      perQuestionMarks:
+        type: integer
+        format: int64
+      questionLevel:
+        type: string
+      questionMasterId:
+        type: integer
+        format: int64
+      questionTypeId:
+        type: integer
+        format: int32
+      searchParam:
+        type: string
+      sectionTypeId:
+        type: integer
+        format: int32
+    title: QuestionSearchRequestDTO
+  QuestionTemplateModel:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      hasImage:
+        type: boolean
+      isActive:
+        type: boolean
+      level:
+        type: string
+      questionCount:
+        type: integer
+        format: int64
+      questionTemplateId:
+        type: integer
+        format: int64
+      questionType:
+        type: string
+      tag:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: QuestionTemplateModel
+  QuestionTypeMasterModel:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      isActive:
+        type: boolean
+      questionType:
+        type: string
+      questionTypeId:
+        type: integer
+        format: int64
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: QuestionTypeMasterModel
+  QuestionUploadResponseDTO:
+    type: object
+    properties:
+      numberOfQuestionsSavedSuccessfully:
+        type: integer
+        format: int32
+      questionsList:
+        type: array
+        items:
+          $ref: '#/definitions/SectionDTO'
+    title: QuestionUploadResponseDTO
+  RegisterBatchUserDto:
+    type: object
+    properties:
+      batchSize:
+        type: integer
+        format: int32
+      contact:
+        type: integer
+        format: int64
+      endTime:
+        type: string
+      examDate:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+      skillCenterId:
+        type: integer
+        format: int32
+      startTime:
+        type: string
+      startingEnrolment:
+        type: integer
+        format: int64
+      templateId:
+        type: string
+    title: RegisterBatchUserDto
+  RoleDto:
+    type: object
+    properties:
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      isDeletable:
+        type: boolean
+      isEditable:
+        type: boolean
+      permissions:
+        type: array
+        items:
+          $ref: '#/definitions/PermissionDTO'
+      roleDisplayName:
+        type: string
+      roleId:
+        type: integer
+        format: int64
+      roleName:
+        type: string
+    title: RoleDto
+  RoleMasterModel:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      isActive:
+        type: boolean
+      isDeletable:
+        type: boolean
+      isEditable:
+        type: boolean
+      roleDisplayName:
+        type: string
+      roleId:
+        type: integer
+        format: int64
+      roleName:
+        type: string
+      rolePermissions:
+        type: array
+        items:
+          $ref: '#/definitions/PermissionMasterModel'
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: RoleMasterModel
+  RoleResponseDTO:
+    type: object
+    properties:
+      createdOnInString:
+        type: string
+      role:
+        $ref: '#/definitions/RoleMasterModel'
+    title: RoleResponseDTO
+  SectionDTO:
+    type: object
+    properties:
+      allowSwitching:
+        type: boolean
+      cutOffPercentage:
+        type: integer
+        format: int64
+      enableNegativeMarking:
+        type: boolean
+      optionalQuestionsCount:
+        type: string
+      questions:
+        type: array
+        items:
+          $ref: '#/definitions/QuestionDto'
+      sectionCutOffMarks:
+        type: integer
+        format: int64
+      sectionDuration:
+        type: string
+      sectionId:
+        type: integer
+        format: int64
+      sectionOrder:
+        type: integer
+        format: int32
+      sectionTotalMarks:
+        type: integer
+        format: int64
+      sectionType:
+        $ref: '#/definitions/SectionTypeMasterModel'
+      totalQuestions:
+        type: string
+    title: SectionDTO
+  SectionModel:
+    type: object
+    properties:
+      allowSwitching:
+        type: boolean
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      cutOffPercentage:
+        type: integer
+        format: int64
+      enableNegativeMarking:
+        type: boolean
+      isActive:
+        type: boolean
+      optionalQuestionsCount:
+        type: string
+      questions:
+        type: array
+        items:
+          $ref: '#/definitions/QuestionModel'
+      sectionCutOffMarks:
+        type: integer
+        format: int64
+      sectionDuration:
+        type: string
+      sectionId:
+        type: integer
+        format: int64
+      sectionOrder:
+        type: integer
+        format: int32
+      sectionTotalMarks:
+        type: integer
+        format: int64
+      sectionTypeMasterModel:
+        $ref: '#/definitions/SectionTypeMasterModel'
+      totalQuestions:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: SectionModel
+  SectionResponseDTO:
+    type: object
+    properties:
+      allowSwitching:
+        type: boolean
+      cutOffPercentage:
+        type: integer
+        format: int32
+      enableNegativeMarking:
+        type: boolean
+      optionalQuestionCount:
+        type: string
+      questions:
+        type: array
+        items:
+          $ref: '#/definitions/QuestionResponseDTO'
+      sectionCutOffMarks:
+        type: integer
+        format: int64
+      sectionDuration:
+        type: string
+      sectionId:
+        type: integer
+        format: int64
+      sectionOrder:
+        type: integer
+        format: int32
+      sectionTotalMarks:
+        type: integer
+        format: int64
+      sectionTypeMasterModel:
+        $ref: '#/definitions/SectionTypeMasterModel'
+      totalQuestions:
+        type: string
+    title: SectionResponseDTO
+  SectionTemplateModel:
+    type: object
+    properties:
+      allowSwitching:
+        type: boolean
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      marksPerQuestion:
+        type: integer
+        format: int64
+      optionalQuestionsCount:
+        type: string
+      sectionId:
+        type: integer
+        format: int64
+      sectionOrder:
+        type: integer
+        format: int32
+      sectionTotalMarks:
+        type: integer
+        format: int64
+      sectionTypeMasterModel:
+        $ref: '#/definitions/SectionTypeMasterModel'
+      templateQuestions:
+        type: array
+        items:
+          $ref: '#/definitions/QuestionTemplateModel'
+      totalQuestions:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: SectionTemplateModel
+  SectionTypeDTO:
+    type: object
+    properties:
+      description:
+        type: string
+      hexCode:
+        type: string
+      sectionName:
+        type: string
+      sectionTypeId:
+        type: integer
+        format: int64
+    title: SectionTypeDTO
+  SectionTypeMasterModel:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      description:
+        type: string
+      hexCode:
+        type: string
+      isActive:
+        type: boolean
+      sectionName:
+        type: string
+      sectionTypeId:
+        type: integer
+        format: int64
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: SectionTypeMasterModel
+  SkillCentreDto:
+    type: object
+    properties:
+      contactPersonContact:
+        type: integer
+        format: int64
+      contactPersonEmail:
+        type: string
+      contactPersonName:
+        type: string
+      location:
+        type: string
+      skillCentreName:
+        type: string
+    title: SkillCentreDto
+  SkillCentreModel:
+    type: object
+    properties:
+      contactPersonContact:
+        type: integer
+        format: int64
+      contactPersonEmail:
+        type: string
+      contactPersonName:
+        type: string
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      location:
+        type: string
+      skillCentreId:
+        type: integer
+        format: int64
+      skillCentreName:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: SkillCentreModel
+  SkillCentreNameDto:
+    type: object
+    properties:
+      skillCentreId:
+        type: integer
+        format: int64
+      skillCentreName:
+        type: string
+    title: SkillCentreNameDto
+  SubjectiveQuestionAnswerResponseDTO:
+    type: object
+    properties:
+      answerDiscription:
+        type: string
+      candidateAnswerId:
+        type: integer
+        format: int64
+      candidateId:
+        type: integer
+        format: int64
+      comment:
+        type: string
+      fileLink:
+        type: string
+      marks:
+        type: number
+        format: double
+      maxMarks:
+        type: number
+        format: double
+      optionMasterId:
+        type: string
+      questionDescription:
+        type: string
+      questionId:
+        type: integer
+        format: int64
+      questionMasterId:
+        type: integer
+        format: int64
+    title: SubjectiveQuestionAnswerResponseDTO
+  TestMasterDTO:
+    type: object
+    properties:
+      allowTestWithoutAssign:
+        type: boolean
+      campusMaster:
+        $ref: '#/definitions/CampusDTO'
+      description:
+        type: string
+      isAllowCamera:
+        type: boolean
+      isAutoEvaluationEnabled:
+        type: boolean
+      isInternalTest:
+        type: boolean
+      isPracticalTest:
+        type: boolean
+      isRandomQuestion:
+        type: boolean
+      isReattemptAllowed:
+        type: boolean
+      isTrainingTest:
+        type: boolean
+      mailerSubject:
+        type: string
+      sections:
+        type: array
+        items:
+          $ref: '#/definitions/SectionDTO'
+      showReportOnCompletion:
+        type: boolean
+      suppressAutoTestSubmission:
+        type: boolean
+      testDuration:
+        type: string
+      testEndDate:
+        type: string
+        format: date-time
+      testLevel:
+        type: string
+      testName:
+        type: string
+      testStartDate:
+        type: string
+        format: date-time
+      testTag:
+        type: string
+      testTotalMarks:
+        type: integer
+        format: int64
+      testUrl:
+        type: string
+    title: TestMasterDTO
+  TestMasterModel:
+    type: object
+    properties:
+      allowTestWithoutAssign:
+        type: boolean
+      campusMasterId:
+        type: integer
+        format: int64
+      candidateCount:
+        type: integer
+        format: int32
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      cutoff:
+        type: integer
+        format: int32
+      cutoffPercentage:
+        type: number
+        format: float
+      description:
+        type: string
+      failCount:
+        type: integer
+        format: int32
+      hasSubjectiveOrPractical:
+        type: boolean
+      instructions:
+        type: array
+        items:
+          type: string
+      isActive:
+        type: boolean
+      isAllowCamera:
+        type: boolean
+      isAutoEvaluationEnabled:
+        type: boolean
+      isAutoReportGenerated:
+        type: boolean
+      isInternalTest:
+        type: boolean
+      isPracticalTest:
+        type: boolean
+      isRandomQuestion:
+        type: boolean
+      isReattemptAllowed:
+        type: boolean
+      isTrainingTest:
+        type: boolean
+      mailerSubject:
+        type: string
+      passCount:
+        type: integer
+        format: int32
+      sections:
+        type: array
+        items:
+          $ref: '#/definitions/SectionModel'
+      showReportOnCompletion:
+        type: boolean
+      suppressAutoTestSubmission:
+        type: boolean
+      testDuration:
+        type: string
+      testEndDate:
+        type: string
+        format: date-time
+      testId:
+        type: integer
+        format: int64
+      testLevel:
+        type: string
+      testName:
+        type: string
+      testPassingMarks:
+        type: number
+        format: double
+      testStartDate:
+        type: string
+        format: date-time
+      testTag:
+        type: string
+      testTotalMarks:
+        type: integer
+        format: int64
+      testUrl:
+        type: string
+      totalQuestionCount:
+        type: integer
+        format: int32
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: TestMasterModel
+  TestMasterResponseDTO:
+    type: object
+    properties:
+      allowTestWithoutAssign:
+        type: boolean
+      campus:
+        $ref: '#/definitions/CampusDTO'
+      candidateCount:
+        type: integer
+        format: int32
+      description:
+        type: string
+      instructions:
+        type: object
+        additionalProperties:
+          type: object
+      isActive:
+        type: boolean
+      isAllowCamera:
+        type: boolean
+      isInternalTest:
+        type: boolean
+      isPracticalTest:
+        type: boolean
+      isRandomQuestion:
+        type: boolean
+      isReattemptAllowed:
+        type: boolean
+      isTrainingTest:
+        type: boolean
+      mailerSubject:
+        type: string
+      sections:
+        type: array
+        items:
+          $ref: '#/definitions/SectionResponseDTO'
+      showReportOnCompletion:
+        type: boolean
+      suppressAutoTestSubmission:
+        type: boolean
+      testDuration:
+        type: string
+      testEndDate:
+        type: string
+        format: date-time
+      testId:
+        type: integer
+        format: int64
+      testLevel:
+        type: string
+      testLiveTimeLeft:
+        type: integer
+        format: int64
+      testName:
+        type: string
+      testStartDate:
+        type: string
+        format: date-time
+      testTag:
+        type: string
+      testTotalMarks:
+        type: integer
+        format: int64
+      testUrl:
+        type: string
+    title: TestMasterResponseDTO
+  TestReportModel:
+    type: object
+    properties:
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      reportId:
+        type: string
+      testAttemptCount:
+        type: string
+      testMasterModel:
+        $ref: '#/definitions/TestMasterModel'
+      testPassCount:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: TestReportModel
+  TestSummaryResponseDTO:
+    type: object
+    properties:
+      createdOnInString:
+        type: string
+      test:
+        $ref: '#/definitions/TestMasterModel'
+      testEndDateInString:
+        type: string
+      testStartDateInString:
+        type: string
+      updatedOnInString:
+        type: string
+    title: TestSummaryResponseDTO
+  TestTemplateMasterDTO:
+    type: object
+    properties:
+      courseId:
+        type: integer
+        format: int64
+      newEvaluationSchemeEnabled:
+        type: boolean
+      sections:
+        type: array
+        items:
+          $ref: '#/definitions/TestTemplateSectionDTO'
+      testDuration:
+        type: string
+      testTemplateName:
+        type: string
+      testTotalMarks:
+        type: integer
+        format: int64
+      totalQuestionCount:
+        type: integer
+        format: int32
+    title: TestTemplateMasterDTO
+  TestTemplateMasterModel:
+    type: object
+    properties:
+      courseMasterId:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      newEvaluationSchemeEnabled:
+        type: boolean
+      sections:
+        type: array
+        items:
+          $ref: '#/definitions/SectionTemplateModel'
+      testDuration:
+        type: string
+      testTemplateId:
+        type: integer
+        format: int64
+      testTemplateName:
+        type: string
+      testTotalMarks:
+        type: integer
+        format: int64
+      totalQuestionCount:
+        type: integer
+        format: int32
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: TestTemplateMasterModel
+  TestTemplateQuestionDTO:
+    type: object
+    properties:
+      hasImage:
+        type: boolean
+      level:
+        type: string
+      questionCount:
+        type: integer
+        format: int64
+      questionType:
+        type: string
+      tag:
+        type: string
+    title: TestTemplateQuestionDTO
+  TestTemplateResponseDTO:
+    type: object
+    properties:
+      course:
+        type: string
+      template:
+        $ref: '#/definitions/TestTemplateMasterModel'
+      university:
+        type: string
+    title: TestTemplateResponseDTO
+  TestTemplateSectionDTO:
+    type: object
+    properties:
+      allowSwitching:
+        type: boolean
+      marksPerQuestion:
+        type: integer
+        format: int64
+      optionalQuestionsCount:
+        type: string
+      sectionName:
+        type: string
+      sectionOrder:
+        type: integer
+        format: int32
+      sectionTotalMarks:
+        type: integer
+        format: int64
+      sectionType:
+        $ref: '#/definitions/SectionTypeMasterModel'
+      templateQuestions:
+        type: array
+        items:
+          $ref: '#/definitions/TestTemplateQuestionDTO'
+      totalQuestions:
+        type: string
+    title: TestTemplateSectionDTO
+  URI:
+    type: object
+    properties:
+      absolute:
+        type: boolean
+      authority:
+        type: string
+      fragment:
+        type: string
+      host:
+        type: string
+      opaque:
+        type: boolean
+      path:
+        type: string
+      port:
+        type: integer
+        format: int32
+      query:
+        type: string
+      rawAuthority:
+        type: string
+      rawFragment:
+        type: string
+      rawPath:
+        type: string
+      rawQuery:
+        type: string
+      rawSchemeSpecificPart:
+        type: string
+      rawUserInfo:
+        type: string
+      scheme:
+        type: string
+      schemeSpecificPart:
+        type: string
+      userInfo:
+        type: string
+    title: URI
+  URL:
+    type: object
+    properties:
+      authority:
+        type: string
+      content:
+        type: object
+      defaultPort:
+        type: integer
+        format: int32
+      file:
+        type: string
+      host:
+        type: string
+      path:
+        type: string
+      port:
+        type: integer
+        format: int32
+      protocol:
+        type: string
+      query:
+        type: string
+      ref:
+        type: string
+      userInfo:
+        type: string
+    title: URL
+  UpdatePasswordDTO:
+    type: object
+    properties:
+      previousPassword:
+        type: string
+      updatedPassword:
+        type: string
+    title: UpdatePasswordDTO
+  UpdateRemainingTimeDTO:
+    type: object
+    properties:
+      suppressAutoTestSubmission:
+        type: boolean
+      updateMessage:
+        type: string
+    title: UpdateRemainingTimeDTO
+  UserAnalyticsModel:
+    type: object
+    properties:
+      activeCourses:
+        type: integer
+        format: int64
+      candidateAnalyticsId:
+        type: integer
+        format: int64
+      candidateDetails:
+        $ref: '#/definitions/UserDetailsModel'
+      completedCourses:
+        type: integer
+        format: int64
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      isActive:
+        type: boolean
+      totalAssignments:
+        type: integer
+        format: int64
+      totalCourses:
+        type: integer
+        format: int64
+      totalInternalTests:
+        type: integer
+        format: int64
+      totalOngoingCourses:
+        type: integer
+        format: int64
+      totalTestFailed:
+        type: integer
+        format: int64
+      totalTestPassed:
+        type: integer
+        format: int64
+      totalTrainingTests:
+        type: integer
+        format: int64
+      totalTrainingTime:
+        type: integer
+        format: int64
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+    title: UserAnalyticsModel
+  UserAndTestDataDTO:
+    type: object
+    properties:
+      contact:
+        type: integer
+        format: int64
+      email:
+        type: string
+      endTime:
+        type: string
+      examDate:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+      skillCentreId:
+        type: integer
+        format: int64
+      startTime:
+        type: string
+    title: UserAndTestDataDTO
+  UserDataDTO:
+    type: object
+    properties:
+      contact:
+        type: integer
+        format: int64
+      email:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+      skillCentreId:
+        type: integer
+        format: int64
+    title: UserDataDTO
+  UserDetailsModel:
+    type: object
+    properties:
+      campusMaster:
+        $ref: '#/definitions/CampusMasterModel'
+      candidateUId:
+        type: string
+      college:
+        type: string
+      collegeRollNumber:
+        type: string
+      contact:
+        type: string
+      createdBy:
+        type: string
+      createdDateTime:
+        type: string
+        format: date-time
+      deliveryCouncil:
+        type: string
+      deptName:
+        type: string
+      email:
+        type: string
+      employeeUId:
+        type: string
+      engineeringCouncil:
+        type: string
+      experience:
+        type: string
+      experienceLevel:
+        type: string
+      firstName:
+        type: string
+      gradBranch:
+        type: string
+      id:
+        type: integer
+        format: int64
+      isActive:
+        type: boolean
+      isVerified:
+        type: boolean
+      lastName:
+        type: string
+      location:
+        type: string
+      loginDetails:
+        $ref: '#/definitions/LoginModel'
+      skillCentre:
+        $ref: '#/definitions/SkillCentreModel'
+      university:
+        type: string
+      updatedBy:
+        type: string
+      updatedDateTime:
+        type: string
+        format: date-time
+      userRoles:
+        type: array
+        items:
+          $ref: '#/definitions/RoleMasterModel'
+    title: UserDetailsModel
+  UserDto:
+    type: object
+    properties:
+      login:
+        $ref: '#/definitions/LoginModel'
+      roleDetails:
+        type: array
+        items:
+          $ref: '#/definitions/RoleDto'
+      userDetails:
+        $ref: '#/definitions/UserDetailsModel'
+    title: UserDto
+  UserSearchRequestDTO:
+    type: object
+    properties:
+      campusId:
+        type: integer
+        format: int64
+      deliveryCouncil:
+        type: string
+      deptName:
+        type: string
+      engineeringCouncil:
+        type: string
+      isLearner:
+        type: boolean
+      isSearchByDC:
+        type: boolean
+      isSearchByDept:
+        type: boolean
+      isSearchByEC:
+        type: boolean
+      pageIndex:
+        type: integer
+        format: int32
+      pageSize:
+        type: integer
+        format: int32
+      searchParam:
+        type: string
+      year:
+        type: string
+    title: UserSearchRequestDTO

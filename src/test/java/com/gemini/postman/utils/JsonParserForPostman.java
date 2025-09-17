@@ -184,42 +184,42 @@ public class JsonParserForPostman {
                             }
 
                             JsonArray headerArray = requestObject.get("header").getAsJsonArray();
-                            for (int i = 0; i < headerArray.size(); i++) {
-                                if(framework.equalsIgnoreCase("serenity")) {
+                            if(requestObject.has("header")) {
+                                if (framework.equalsIgnoreCase("serenity")) {
                                     GenerateFeatureFile.addText("\t  And user sets headers as:\n");
-                                }
-                                else if(framework.equalsIgnoreCase("GemRac"))
-                                {
+                                } else if (framework.equalsIgnoreCase("GemRac")) {
                                     GenerateFeatureFile.addText("\t  When user adds headers to the request\n");
                                     GenerateFeatureFile.addText("\t  | Header Name | Header Value |\n");
                                 }
-                                JsonObject headerObject = headerArray.get(i).getAsJsonObject();
-                                String headerKey = headerObject.get("key").getAsString();
-                                String headerValue = headerObject.get("value").getAsString();
+                                for (int i = 0; i < headerArray.size(); i++) {
+                                    JsonObject headerObject = headerArray.get(i).getAsJsonObject();
+                                    String headerKey = headerObject.get("key").getAsString();
+                                    String headerValue = headerObject.get("value").getAsString();
 
-                                // Check if the header value contains placeholders
-                                if (headerValue.contains("{{") && headerValue.contains("}}")) {
-                                    // Replace placeholders in header value
-                                    Pattern pattern = Pattern.compile("\\{\\{(.+?)}}");
-                                    Matcher matcher = pattern.matcher(headerValue);
-                                    StringBuilder replacedHeaderValue = new StringBuilder(headerValue);
-                                    while (matcher.find()) {
-                                        String placeholder = matcher.group(1); // Extract text between {{ and }}
-                                        // Find and replace placeholder with value from environment JSON
-                                        for (int j = 0; j < jsonObjectForEnv.get("values").getAsJsonArray().size(); j++) {
-                                            if (jsonObjectForEnv.get("values").getAsJsonArray().get(j).getAsJsonObject().get("key").getAsString().equals(placeholder)) {
-                                                String replacedValue = jsonObjectForEnv.get("values").getAsJsonArray().get(j).getAsJsonObject().get("value").getAsString();
-                                                replacedHeaderValue.replace(matcher.start(), matcher.end(), replacedValue);
-                                                System.out.println("Replaced header placeholder '" + placeholder + "' with value: " + replacedValue);
+                                    // Check if the header value contains placeholders
+                                    if (headerValue.contains("{{") && headerValue.contains("}}")) {
+                                        // Replace placeholders in header value
+                                        Pattern pattern = Pattern.compile("\\{\\{(.+?)}}");
+                                        Matcher matcher = pattern.matcher(headerValue);
+                                        StringBuilder replacedHeaderValue = new StringBuilder(headerValue);
+                                        while (matcher.find()) {
+                                            String placeholder = matcher.group(1); // Extract text between {{ and }}
+                                            // Find and replace placeholder with value from environment JSON
+                                            for (int j = 0; j < jsonObjectForEnv.get("values").getAsJsonArray().size(); j++) {
+                                                if (jsonObjectForEnv.get("values").getAsJsonArray().get(j).getAsJsonObject().get("key").getAsString().equals(placeholder)) {
+                                                    String replacedValue = jsonObjectForEnv.get("values").getAsJsonArray().get(j).getAsJsonObject().get("value").getAsString();
+                                                    replacedHeaderValue.replace(matcher.start(), matcher.end(), replacedValue);
+                                                    System.out.println("Replaced header placeholder '" + placeholder + "' with value: " + replacedValue);
+                                                }
                                             }
                                         }
+                                        // Update header value with replaced placeholders
+                                        headerValue = replacedHeaderValue.toString();
                                     }
-                                    // Update header value with replaced placeholders
-                                    headerValue = replacedHeaderValue.toString();
-                                }
 
-                                // Add header to the feature file
-                                GenerateFeatureFile.addText("\t  |" + headerKey + "|" + headerValue + "|\n");
+                                    // Add header to the feature file
+                                    GenerateFeatureFile.addText("\t  |" + headerKey + "|" + headerValue + "|\n");
+                                }
                             }
 
                             if (requestObject.has("body")) {
@@ -429,18 +429,18 @@ public class JsonParserForPostman {
                         }
 
                         JsonArray headerArray = requestObject.get("header").getAsJsonArray();
-                        if (headerArray.size() > 0) {
-                            if(framework.equalsIgnoreCase("serenity")) {
+                        if(requestObject.has("header")) {
+                            if (framework.equalsIgnoreCase("serenity")) {
                                 GenerateFeatureFile.addText("\t  And user sets headers as:\n");
-                            }
-                            else if(framework.equalsIgnoreCase("GemRac"))
-                            {
+                            } else if (framework.equalsIgnoreCase("GemRac")) {
                                 GenerateFeatureFile.addText("\t  When user adds headers to the request\n");
                                 GenerateFeatureFile.addText("\t  | Header Name | Header Value |\n");
                             }
-                            for (int i = 0; i < headerArray.size(); i++) {
-                                JsonObject headerObject = headerArray.get(i).getAsJsonObject();
-                                GenerateFeatureFile.addText("\t  |" + headerObject.get("key").getAsString() + "|" + headerObject.get("value").getAsString() + "|\n");
+                            if (headerArray.size() > 0) {
+                                for (int i = 0; i < headerArray.size(); i++) {
+                                    JsonObject headerObject = headerArray.get(i).getAsJsonObject();
+                                    GenerateFeatureFile.addText("\t  |" + headerObject.get("key").getAsString() + "|" + headerObject.get("value").getAsString() + "|\n");
+                                }
                             }
                         }
 

@@ -21,7 +21,7 @@ public class TestParser {
      * @param args Command line arguments (not used).
      */
     public static void main(String[] args) {
-        runToParseEnvAndCollection("SPA-UAT.json","UAT.json");
+        runToParseEnvAndCollection("Sample API automation.json","Test Environment.json");
     }
 
     /**
