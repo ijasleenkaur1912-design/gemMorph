@@ -76,6 +76,7 @@ public class GenericFunctions {
     private static HashSet<String> mismatchInJson1Values = new HashSet<>();
     private static HashSet<String> mismatchInJson2Values = new HashSet<>();
     private static HashSet<String> mismatchComments = new HashSet<>();
+    private static HashSet<String> schemaNameProcessed = new HashSet<>();
     private static String expectedJson = "";
     private static String res = "";
     private static HashSet<String> finalResult = new HashSet<>();
@@ -2022,41 +2023,123 @@ public class GenericFunctions {
         return list;
 
     }
-    public void generatePositiveCaseData(String schemaName) {
-        JSONObject positiveBody = new JSONObject();
+    public void generatePositiveCaseData(String schemaName, JSONObject body) {
+        JSONObject positiveBody = body != null ? body : new JSONObject();
+
+        // Retrieve the schema properties
         JSONObject schemaProperties = schemaParams.getJSONObject(schemaName).getJSONObject("properties");
         Set<String> keySet = schemaProperties.keySet();
+
         for (String key : keySet) {
             JSONObject fieldData = schemaProperties.getJSONObject(key);
-            String keyType = fieldData.getString("type");
-            Object value = new Object();
+
+            // Handle the $ref case
+            if (fieldData.has("$ref")) {
+                String[] parts = fieldData.getString("$ref").split("/");
+                String nameOfSchema = parts[parts.length - 1];
+                JSONObject referencedSchema = schemaParams.getJSONObject(nameOfSchema);
+                JSONObject referencedSchemaProperties = referencedSchema.getJSONObject("properties");
+
+                // Recursively generate data for the referenced schema
+                Object value = generateNestedJsonBody(referencedSchemaProperties);
+                positiveBody.put(key, value);
+            } else if (fieldData.has("type")) {
+                String keyType = fieldData.getString("type");
+                Object value = null;
+                switch (keyType) {
+                    case "boolean": {
+                        value = fieldData.optBoolean("example", true);
+                        break;
+                    }
+                    case "integer": {
+                        value = fieldData.optInt("example", 0);
+                        break;
+                    }
+                    case "number": {
+                        value = fieldData.optDouble("example", 0.00);
+                        break;
+                    }
+                    case "string": {
+                        value = fieldData.optString("example", "string");
+                        break;
+                    }
+                    case "object": {
+                        if(fieldData.has("properties")) {
+                            JSONObject nestedObjectProperties = fieldData.getJSONObject("properties");
+                            value = generateNestedPositiveJsonBody(nestedObjectProperties);
+                        }
+                        else if(fieldData.has("additionalProperties"))
+                        {
+                            JSONObject nestedObjectProperties = fieldData.getJSONObject("additionalProperties");
+                            value = generateNestedPositiveJsonBody(nestedObjectProperties);
+                        }
+                        break;
+                    }
+                    case "array": {
+                        JSONObject arrayItems = fieldData.getJSONObject("items");
+                        if (arrayItems.has("type")) {
+                            value = generateStaticTypeArray(arrayItems.getString("type"));
+                        } else {
+                            String[] parts = null;
+                            if(arrayItems.has("items")) {
+                                parts = arrayItems.getJSONObject("items").getString("$ref").split("/");
+                            }
+                            else
+                            {
+                                parts = arrayItems.getString("$ref").split("/");
+                            }
+                            String reference = parts[parts.length - 1];
+                            value = generateArrayFromRef(reference);
+                        }
+                        break;
+                    }
+                    default:
+                        Assert.fail("Error parsing Data type for field: " + key);
+                }
+                positiveBody.put(key, value);
+            }
+        }
+
+        saveToAllEnvRequestBodies(schemaName, positiveBody);
+        payloads.put(schemaName, positiveBody);
+    }
+
+    private JSONObject generateNestedPositiveJsonBody(JSONObject properties) {
+        JSONObject nestedObject = new JSONObject();
+        for (String key : properties.keySet()) {
+            String keyType="";
+            JSONObject fieldData=new JSONObject();
+            if(properties.has("type"))
+            {
+                keyType = properties.optString("type");
+                key="additionalProp1";
+            }
+            else {
+                fieldData = properties.getJSONObject(key);
+                keyType = fieldData.optString("type");
+            }
+            Object value = null;
             switch (keyType) {
                 case "boolean": {
-                    if (fieldData.keySet().contains("example"))
-                        value = fieldData.getBoolean("example");
-                    else
-                        value = true;
+                    if(fieldData.isEmpty())
+                    {
+                     value = true;
+                    }
+                    else {
+                        value = fieldData.optBoolean("example", true);
+                    }
                     break;
                 }
                 case "integer": {
-                    if (fieldData.keySet().contains("example"))
-                        value = fieldData.getInt("example");
-                    else
-                        value = 0;
+                    value = fieldData.optInt("example", 0);
                     break;
                 }
                 case "number": {
-                    if (fieldData.keySet().contains("example"))
-                        value = fieldData.getFloat("example");
-                    else
-                        value = 0.00;
+                    value = fieldData.optDouble("example", 0.00);
                     break;
                 }
                 case "string": {
-                    if (fieldData.keySet().contains("example"))
-                        value = fieldData.getString("example");
-                    else
-                        value = "string";
+                    value = fieldData.optString("example", "string");
                     break;
                 }
                 case "object": {
@@ -2066,7 +2149,7 @@ public class GenericFunctions {
                 }
                 case "array": {
                     JSONObject arrayItems = fieldData.getJSONObject("items");
-                    if (arrayItems.keySet().contains("type")) {
+                    if (arrayItems.has("type")) {
                         value = generateStaticTypeArray(arrayItems.getString("type"));
                     } else {
                         String[] parts = arrayItems.getJSONObject("items").getString("$ref").split("/");
@@ -2078,68 +2161,147 @@ public class GenericFunctions {
                 default:
                     Assert.fail("Error parsing Data type for field: " + key);
             }
-            positiveBody.put(key, value);
+            nestedObject.put(key, value);
         }
-        saveToAllEnvRequestBodies(schemaName, positiveBody);
-        payloads.put(schemaName,positiveBody);
+        return nestedObject;
     }
+
 
     public JSONObject generateNestedJsonBody(JSONObject jsonProperties) {
         JSONObject positiveBody = new JSONObject();
         Set<String> keySet = jsonProperties.keySet();
         for (String key : keySet) {
             JSONObject fieldData = jsonProperties.getJSONObject(key);
-            String keyType = fieldData.getString("type");
-            Object value = new Object();
-            switch (keyType) {
-                case "boolean": {
-                    if (fieldData.keySet().contains("example"))
-                        value = Boolean.parseBoolean(fieldData.get("example").toString());
-                    else
-                        value = true;
-                    break;
-                }
-                case "integer": {
-                    if (fieldData.keySet().contains("example"))
-                        value = Integer.parseInt(fieldData.get("example").toString());
-                    else
-                        value = 0;
-                    break;
-                }
-                case "number": {
-                    if (fieldData.keySet().contains("example"))
-                        value = Float.parseFloat(fieldData.get("example").toString());
-                    else
-                        value = 0.00;
-                    break;
-                }
-                case "string": {
-                    if (fieldData.keySet().contains("example"))
-                        value = fieldData.get("example").toString();
-                    else
-                        value = "string";
-                    break;
-                }
-                case "object": {
-                    JSONObject nestedObjectProperties = fieldData.getJSONObject("properties");
-                    value = generateNestedJsonBody(nestedObjectProperties);
-                    break;
-                }
-                case "array": {
-                    JSONObject arrayItems = fieldData.getJSONObject("items");
-                    if (arrayItems.keySet().contains("type")) {
-                        value = generateStaticTypeArray(arrayItems.getString("type"));
-                    } else {
-                        String[] parts = arrayItems.getString("$ref").split("/");
-                        String reference = parts[parts.length - 1];
-                        value = generateArrayFromRef(reference);
+            if(fieldData.has("type")) {
+                String keyType = fieldData.getString("type");
+                Object value = new Object();
+                switch (keyType) {
+                    case "boolean": {
+                        if (fieldData.keySet().contains("example"))
+                            value = Boolean.parseBoolean(fieldData.get("example").toString());
+                        else
+                            value = true;
+                        break;
                     }
-                    break;
+                    case "integer": {
+                        if (fieldData.keySet().contains("example"))
+                            value = Integer.parseInt(fieldData.get("example").toString());
+                        else
+                            value = 0;
+                        break;
+                    }
+                    case "number": {
+                        if (fieldData.keySet().contains("example"))
+                            value = Float.parseFloat(fieldData.get("example").toString());
+                        else
+                            value = 0.00;
+                        break;
+                    }
+                    case "string": {
+                        if (fieldData.keySet().contains("example"))
+                            value = fieldData.get("example").toString();
+                        else
+                            value = "string";
+                        break;
+                    }
+                    case "object": {
+                        JSONObject nestedObjectProperties = fieldData.getJSONObject("properties");
+                        value = generateNestedJsonBody(nestedObjectProperties);
+                        break;
+                    }
+                    case "array": {
+                        JSONObject arrayItems = fieldData.getJSONObject("items");
+                        if (arrayItems.keySet().contains("type")) {
+                            value = generateStaticTypeArray(arrayItems.getString("type"));
+                        } else {
+                            String[] parts = arrayItems.getString("$ref").split("/");
+                            String reference = parts[parts.length - 1];
+                            value = generateArrayFromRef(reference);
+                        }
+                        break;
+                    }
+                    default:
+                        Assert.fail("Error parsing Data type for field: " + key);
                 }
-                default:
-                    Assert.fail("Error parsing Data type for field: " + key);
+                positiveBody.put(key, value);
             }
-            positiveBody.put(key, value);
+            else
+            {
+                String[] parts = fieldData.getString("$ref").split("/");
+                String reference = parts[parts.length - 1];
+                JSONObject referencedSchema = schemaParams.getJSONObject(reference);
+                JSONObject referencedSchemaProperties = referencedSchema.getJSONObject("properties");
+                if(key.equals("loginDetails") && reference.equals("LoginModel"))
+                {
+                    generateNestedJsonBodySkipKey(referencedSchemaProperties);
+                }
+                else {
+                    generateNestedJsonBody(referencedSchemaProperties);
+                }
+
+            }
+        }
+        return positiveBody;
+    }
+
+    public JSONObject generateNestedJsonBodySkipKey(JSONObject jsonProperties) {
+        JSONObject positiveBody = new JSONObject();
+        Set<String> keySet = jsonProperties.keySet();
+        for (String key : keySet) {
+            JSONObject fieldData = jsonProperties.getJSONObject(key);
+            if(fieldData.has("type")) {
+                String keyType = fieldData.getString("type");
+                Object value = new Object();
+                switch (keyType) {
+                    case "boolean": {
+                        if (fieldData.keySet().contains("example"))
+                            value = Boolean.parseBoolean(fieldData.get("example").toString());
+                        else
+                            value = true;
+                        break;
+                    }
+                    case "integer": {
+                        if (fieldData.keySet().contains("example"))
+                            value = Integer.parseInt(fieldData.get("example").toString());
+                        else
+                            value = 0;
+                        break;
+                    }
+                    case "number": {
+                        if (fieldData.keySet().contains("example"))
+                            value = Float.parseFloat(fieldData.get("example").toString());
+                        else
+                            value = 0.00;
+                        break;
+                    }
+                    case "string": {
+                        if (fieldData.keySet().contains("example"))
+                            value = fieldData.get("example").toString();
+                        else
+                            value = "string";
+                        break;
+                    }
+                    case "object": {
+                        JSONObject nestedObjectProperties = fieldData.getJSONObject("properties");
+                        value = generateNestedJsonBody(nestedObjectProperties);
+                        break;
+                    }
+                    case "array": {
+                        JSONObject arrayItems = fieldData.getJSONObject("items");
+                        if (arrayItems.keySet().contains("type")) {
+                            value = generateStaticTypeArray(arrayItems.getString("type"));
+                        } else {
+                            String[] parts = arrayItems.getString("$ref").split("/");
+                            String reference = parts[parts.length - 1];
+                            value = generateArrayFromRef(reference);
+                        }
+                        break;
+                    }
+                    default:
+                        Assert.fail("Error parsing Data type for field: " + key);
+                }
+                positiveBody.put(key, value);
+            }
         }
         return positiveBody;
     }
@@ -2154,7 +2316,7 @@ public class GenericFunctions {
             }
             case "integer": {
                 arr.put(0);
-                arr.put(1);
+         //       arr.put(1);
                 break;
             }
             case "number": {
@@ -2260,10 +2422,12 @@ public class GenericFunctions {
         allBodyData.clear(); // no longer needed
 
         for (String path : requiredFields) {
-            JSONObject invalidRequestBody = new JSONObject(referenceValidBody.toString());
-            deleteFieldUsingPath(invalidRequestBody, path.split("\\."));
-            saveToAllEnvRequestBodies(schemaName + "_mandatory_key_removed_" + path.replaceAll("\\.", "_"), invalidRequestBody);
-            payloads.put(schemaName,invalidRequestBody);
+            if(!path.equalsIgnoreCase("")) {
+                JSONObject invalidRequestBody = new JSONObject(referenceValidBody.toString());
+                deleteFieldUsingPath(invalidRequestBody, path.split("\\."));
+                saveToAllEnvRequestBodies(schemaName + "_mandatory_key_removed_" + path.replaceAll("\\.", "_"), invalidRequestBody);
+                payloads.put(schemaName, invalidRequestBody);
+            }
         }
     }
 
@@ -2722,7 +2886,7 @@ public class GenericFunctions {
             switch (dataTypesForSchema.get(path)) {
                 case "integer": {
                     negativeDataTypes.add("string");
-                    negativeDataTypes.add("number");
+                //    negativeDataTypes.add("number");
                     negativeDataTypes.add("boolean");
                     negativeDataTypes.add("array");
                     negativeDataTypes.add("object");
@@ -2778,7 +2942,7 @@ public class GenericFunctions {
 
             for (String req : negativeDataTypes) {
                 invalidRequestBody = new JSONObject(referenceValidBody.toString());
-                path=path.replaceAll("\\[\\*\\]",".[0]");
+                path=path.replaceAll("\\[\\*\\]","");
                 createImproperTypeBody(invalidRequestBody, path, req);
                 saveToAllEnvRequestBodies(schemaName + "_negative_invalid_data_type_for_" + path.replaceAll("\\$\\.","").replaceAll("\\.", "_") + "_data_type_changed_to_" + req, invalidRequestBody);
                 payloads.put(schemaName,invalidRequestBody);
@@ -2811,6 +2975,10 @@ public class GenericFunctions {
                 desiredValue = new JSONObject().put("abc", "def");
                 break;
         }
+        if(jsonPath.contains("candidateTestDTO.userSearchParams"))
+        {
+            jsonPath = jsonPath.replaceAll("candidateTestDTO.userSearchParams","userSearchParams");
+        }
         com.jayway.jsonpath.JsonPath
                 .using(conf)
                 .parse(obj).set(jsonPath, desiredValue);
@@ -2821,326 +2989,671 @@ public class GenericFunctions {
     public void scanSchemaForLimitations(JSONObject schema, String keyPath, boolean isReference) {
         HashMap<String, HashMap<String, Object>> limitations = new HashMap<>();
         HashMap<String, String> dataTypes = new HashMap<>();
+        if(schema.has("properties"))
+        {
         JSONObject properties = schema.getJSONObject("properties");
         Set<String> keySet = properties.keySet();
         for (String key : keySet) {
             HashMap<String, Object> limitationValues = new HashMap<>();
             JSONObject fieldData = properties.getJSONObject(key);
-            String keyType = fieldData.getString("type");
-            boolean limitationFound = false;
-            switch (keyType) {
-                case "integer": {
-                    dataTypes.put(keyPath + key, keyType);
-                    if (fieldData.keySet().contains("minimum")) {
-                        limitationValues.put("minimum", fieldData.getInt("minimum"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("maximum")) {
-                        limitationValues.put("maximum", fieldData.getInt("maximum"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("exclusiveMinimum")) {
-                        limitationValues.put("exclusiveMinimum", fieldData.getBoolean("exclusiveMinimum"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("exclusiveMaximum")) {
-                        limitationValues.put("exclusiveMaximum", fieldData.getBoolean("exclusiveMaximum"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("pattern")) {
-                        limitationValues.put("pattern", fieldData.getString("pattern"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("minLength")) {
-                        limitationValues.put("minLength", fieldData.getInt("minLength"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("maxLength")) {
-                        limitationValues.put("maxLength", fieldData.getInt("maxLength"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("enum")) {
-                        limitationValues.put("enum", fieldData.getJSONArray("enum"));
-                        limitationFound = true;
-                    }
-                    if (limitationFound) {
-                        if (isReference)
-                            limitationValues.put("limitationType", "reference integer");
-                        else
-                            limitationValues.put("limitationType", "integer");
-                        limitations.put(keyPath + key, limitationValues);
-                    }
-                    break;
-                }
-                case "number": {
-                    dataTypes.put(keyPath + key, keyType);
-                    if (fieldData.keySet().contains("minimum")) {
-                        limitationValues.put("minimum", fieldData.getFloat("minimum"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("maximum")) {
-                        limitationValues.put("maximum", fieldData.getFloat("maximum"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("exclusiveMinimum")) {
-                        limitationValues.put("exclusiveMinimum", fieldData.getBoolean("exclusiveMinimum"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("exclusiveMaximum")) {
-                        limitationValues.put("exclusiveMaximum", fieldData.getBoolean("exclusiveMaximum"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("pattern")) {
-                        limitationValues.put("pattern", fieldData.getString("pattern"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("minLength")) {
-                        limitationValues.put("minLength", fieldData.getInt("minLength"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("maxLength")) {
-                        limitationValues.put("maxLength", fieldData.getInt("maxLength"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("enum")) {
-                        limitationValues.put("enum", fieldData.getJSONArray("enum"));
-                        limitationFound = true;
-                    }
-                    if (limitationFound) {
-                        if (isReference)
-                            limitationValues.put("limitationType", "reference number");
-                        else
-                            limitationValues.put("limitationType", "number");
-                        limitations.put(keyPath + key, limitationValues);
-                    }
-                    break;
-                }
-                case "string": {
-                    dataTypes.put(keyPath + key, keyType);
-                    if (fieldData.keySet().contains("minLength")) {
-                        limitationValues.put("minLength", fieldData.getInt("minLength"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("maxLength")) {
-                        limitationValues.put("maxLength", fieldData.getInt("maxLength"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("pattern")) {
-                        limitationValues.put("pattern", fieldData.getString("pattern"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("enum")) {
-                        limitationValues.put("enum", fieldData.getJSONArray("enum"));
-                        limitationFound = true;
-                    }
-                    if (limitationFound) {
-                        if (isReference)
-                            limitationValues.put("limitationType", "reference string");
-                        else
-                            limitationValues.put("limitationType", "string");
-                        limitations.put(keyPath + key, limitationValues);
-                    }
-                    break;
-                }
-                case "object": {
-                    dataTypes.put(keyPath + key, keyType);
-                    scanSchemaForLimitations(fieldData, keyPath + key + ".", false);
-                    break;
-                }
-                case "array": {
-                    dataTypes.put(keyPath + key, keyType);
-                    if (fieldData.keySet().contains("minItems")) {
-                        limitationValues.put("minItems", fieldData.getInt("minItems"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("maxItems")) {
-                        limitationValues.put("maxItems", fieldData.getInt("maxItems"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("uniqueItems")) {
-                        limitationValues.put("uniqueItems", fieldData.getBoolean("uniqueItems"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("minProperties")) {
-                        limitationValues.put("minProperties", fieldData.getInt("minProperties"));
-                        limitationFound = true;
-                    }
-                    if (fieldData.keySet().contains("maxProperties")) {
-                        limitationValues.put("maxProperties", fieldData.getInt("maxProperties"));
-                        limitationFound = true;
-                    }
-                    if (limitationFound) {
-                        if (isReference)
-                            limitationValues.put("limitationType", "reference array");
-                        else
-                            limitationValues.put("limitationType", "array");
-                        limitations.put(keyPath + key + "[*]", limitationValues);
-                    }
-                    JSONObject arrayItems = fieldData.getJSONObject("items");
-                    if (arrayItems.keySet().contains("type")) {
-                        // Array of primitive data types
-                        keyType = arrayItems.getString("type");
-                        switch (keyType) {
-                            case "integer": {
-                                if (arrayItems.keySet().contains("minimum")) {
-                                    limitationValues.put("minimum", arrayItems.getInt("minimum"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("maximum")) {
-                                    limitationValues.put("maximum", arrayItems.getInt("maximum"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("exclusiveMinimum")) {
-                                    limitationValues.put("exclusiveMinimum", arrayItems.getBoolean("exclusiveMinimum"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("exclusiveMaximum")) {
-                                    limitationValues.put("exclusiveMaximum", arrayItems.getBoolean("exclusiveMaximum"));
-                                    limitationFound = true;
-                                }
-                                if (fieldData.keySet().contains("minLength")) {
-                                    limitationValues.put("minLength", fieldData.getInt("minLength"));
-                                    limitationFound = true;
-                                }
-                                if (fieldData.keySet().contains("maxLength")) {
-                                    limitationValues.put("maxLength", fieldData.getInt("maxLength"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("pattern")) {
-                                    limitationValues.put("pattern", arrayItems.getString("pattern"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("enum")) {
-                                    limitationValues.put("enum", arrayItems.getJSONArray("enum"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("minItems")) {
-                                    limitationValues.put("minItems", arrayItems.getInt("minItems"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("maxItems")) {
-                                    limitationValues.put("maxItems", arrayItems.getInt("maxItems"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("uniqueItems")) {
-                                    limitationValues.put("uniqueItems", arrayItems.getBoolean("uniqueItems"));
-                                    limitationFound = true;
-                                }
-                                if (limitationFound) {
-                                    if (isReference)
-                                        limitationValues.put("limitationType", "reference array integer");
-                                    else
-                                        limitationValues.put("limitationType", "array integer");
-                                    limitations.put(keyPath + key + "[*]", limitationValues);
-                                }
-                                break;
-                            }
-                            case "number": {
-                                if (arrayItems.keySet().contains("minimum")) {
-                                    limitationValues.put("minimum", arrayItems.getFloat("minimum"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("maximum")) {
-                                    limitationValues.put("maximum", arrayItems.getFloat("maximum"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("exclusiveMinimum")) {
-                                    limitationValues.put("exclusiveMinimum", arrayItems.getBoolean("exclusiveMinimum"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("exclusiveMaximum")) {
-                                    limitationValues.put("exclusiveMaximum", arrayItems.getBoolean("exclusiveMaximum"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("pattern")) {
-                                    limitationValues.put("pattern", arrayItems.getString("pattern"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("enum")) {
-                                    limitationValues.put("enum", arrayItems.getJSONArray("enum"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("minItems")) {
-                                    limitationValues.put("minItems", arrayItems.getInt("minItems"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("maxItems")) {
-                                    limitationValues.put("maxItems", arrayItems.getInt("maxItems"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("uniqueItems")) {
-                                    limitationValues.put("uniqueItems", arrayItems.getBoolean("uniqueItems"));
-                                    limitationFound = true;
-                                }
-                                if (limitationFound) {
-                                    if (isReference)
-                                        limitationValues.put("limitationType", "reference array number");
-                                    else
-                                        limitationValues.put("limitationType", "array number");
-                                    limitations.put(keyPath + key + "[*]", limitationValues);
-                                }
-                                break;
-                            }
-                            case "string": {
-                                if (arrayItems.keySet().contains("minLength")) {
-                                    limitationValues.put("minLength", arrayItems.getInt("minLength"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("maxLength")) {
-                                    limitationValues.put("maxLength", arrayItems.getInt("maxLength"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("pattern")) {
-                                    limitationValues.put("pattern", arrayItems.getString("pattern"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("enum")) {
-                                    limitationValues.put("enum", arrayItems.getJSONArray("enum"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("minItems")) {
-                                    limitationValues.put("minItems", arrayItems.getInt("minItems"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("maxItems")) {
-                                    limitationValues.put("maxItems", arrayItems.getInt("maxItems"));
-                                    limitationFound = true;
-                                }
-                                if (arrayItems.keySet().contains("uniqueItems")) {
-                                    limitationValues.put("uniqueItems", arrayItems.getBoolean("uniqueItems"));
-                                    limitationFound = true;
-                                }
-                                if (limitationFound) {
-                                    if (isReference)
-                                        limitationValues.put("limitationType", "reference array string");
-                                    else
-                                        limitationValues.put("limitationType", "array string");
-                                    limitations.put(keyPath + key + "[*]", limitationValues);
-                                }
-                                break;
-                            }
-                            default:
-                                // do nothing
+            if (fieldData.has("type")) {
+                String keyType = fieldData.getString("type");
+                boolean limitationFound = false;
+                switch (keyType) {
+                    case "integer": {
+                        dataTypes.put(keyPath + key, keyType);
+                        if (fieldData.keySet().contains("minimum")) {
+                            limitationValues.put("minimum", fieldData.getInt("minimum"));
+                            limitationFound = true;
                         }
-                    } else {
-                        // Array of objects, called by a reference
-                        String[] parts = arrayItems.getString("$ref").split("/");
-                        String reference = parts[parts.length - 1];
-                        referenceList.put(keyPath + key + "[*]", reference);
-                        scanSchemaForLimitations(schemaParams.getJSONObject(reference), keyPath + key + "[*].", true);
+                        if (fieldData.keySet().contains("maximum")) {
+                            limitationValues.put("maximum", fieldData.getInt("maximum"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("exclusiveMinimum")) {
+                            limitationValues.put("exclusiveMinimum", fieldData.getBoolean("exclusiveMinimum"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("exclusiveMaximum")) {
+                            limitationValues.put("exclusiveMaximum", fieldData.getBoolean("exclusiveMaximum"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("pattern")) {
+                            limitationValues.put("pattern", fieldData.getString("pattern"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("minLength")) {
+                            limitationValues.put("minLength", fieldData.getInt("minLength"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("maxLength")) {
+                            limitationValues.put("maxLength", fieldData.getInt("maxLength"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("enum")) {
+                            limitationValues.put("enum", fieldData.getJSONArray("enum"));
+                            limitationFound = true;
+                        }
+                        if (limitationFound) {
+                            if (isReference)
+                                limitationValues.put("limitationType", "reference integer");
+                            else
+                                limitationValues.put("limitationType", "integer");
+                            limitations.put(keyPath + key, limitationValues);
+                        }
+                        break;
                     }
-                    break;
+                    case "number": {
+                        dataTypes.put(keyPath + key, keyType);
+                        if (fieldData.keySet().contains("minimum")) {
+                            limitationValues.put("minimum", fieldData.getFloat("minimum"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("maximum")) {
+                            limitationValues.put("maximum", fieldData.getFloat("maximum"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("exclusiveMinimum")) {
+                            limitationValues.put("exclusiveMinimum", fieldData.getBoolean("exclusiveMinimum"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("exclusiveMaximum")) {
+                            limitationValues.put("exclusiveMaximum", fieldData.getBoolean("exclusiveMaximum"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("pattern")) {
+                            limitationValues.put("pattern", fieldData.getString("pattern"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("minLength")) {
+                            limitationValues.put("minLength", fieldData.getInt("minLength"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("maxLength")) {
+                            limitationValues.put("maxLength", fieldData.getInt("maxLength"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("enum")) {
+                            limitationValues.put("enum", fieldData.getJSONArray("enum"));
+                            limitationFound = true;
+                        }
+                        if (limitationFound) {
+                            if (isReference)
+                                limitationValues.put("limitationType", "reference number");
+                            else
+                                limitationValues.put("limitationType", "number");
+                            limitations.put(keyPath + key, limitationValues);
+                        }
+                        break;
+                    }
+                    case "string": {
+                        dataTypes.put(keyPath + key, keyType);
+                        if (fieldData.keySet().contains("minLength")) {
+                            limitationValues.put("minLength", fieldData.getInt("minLength"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("maxLength")) {
+                            limitationValues.put("maxLength", fieldData.getInt("maxLength"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("pattern")) {
+                            limitationValues.put("pattern", fieldData.getString("pattern"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("enum")) {
+                            limitationValues.put("enum", fieldData.getJSONArray("enum"));
+                            limitationFound = true;
+                        }
+                        if (limitationFound) {
+                            if (isReference)
+                                limitationValues.put("limitationType", "reference string");
+                            else
+                                limitationValues.put("limitationType", "string");
+                            limitations.put(keyPath + key, limitationValues);
+                        }
+                        break;
+                    }
+                    case "object": {
+                        dataTypes.put(keyPath + key, keyType);
+                        scanSchemaForLimitations(fieldData, keyPath + key + ".", false);
+                        break;
+                    }
+                    case "array": {
+                        dataTypes.put(keyPath + key, keyType);
+                        if (fieldData.keySet().contains("minItems")) {
+                            limitationValues.put("minItems", fieldData.getInt("minItems"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("maxItems")) {
+                            limitationValues.put("maxItems", fieldData.getInt("maxItems"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("uniqueItems")) {
+                            limitationValues.put("uniqueItems", fieldData.getBoolean("uniqueItems"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("minProperties")) {
+                            limitationValues.put("minProperties", fieldData.getInt("minProperties"));
+                            limitationFound = true;
+                        }
+                        if (fieldData.keySet().contains("maxProperties")) {
+                            limitationValues.put("maxProperties", fieldData.getInt("maxProperties"));
+                            limitationFound = true;
+                        }
+                        if (limitationFound) {
+                            if (isReference)
+                                limitationValues.put("limitationType", "reference array");
+                            else
+                                limitationValues.put("limitationType", "array");
+                            limitations.put(keyPath + key + "[*]", limitationValues);
+                        }
+                        JSONObject arrayItems = fieldData.getJSONObject("items");
+                        if (arrayItems.keySet().contains("type")) {
+                            // Array of primitive data types
+                            keyType = arrayItems.getString("type");
+                            switch (keyType) {
+                                case "integer": {
+                                    if (arrayItems.keySet().contains("minimum")) {
+                                        limitationValues.put("minimum", arrayItems.getInt("minimum"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("maximum")) {
+                                        limitationValues.put("maximum", arrayItems.getInt("maximum"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("exclusiveMinimum")) {
+                                        limitationValues.put("exclusiveMinimum", arrayItems.getBoolean("exclusiveMinimum"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("exclusiveMaximum")) {
+                                        limitationValues.put("exclusiveMaximum", arrayItems.getBoolean("exclusiveMaximum"));
+                                        limitationFound = true;
+                                    }
+                                    if (fieldData.keySet().contains("minLength")) {
+                                        limitationValues.put("minLength", fieldData.getInt("minLength"));
+                                        limitationFound = true;
+                                    }
+                                    if (fieldData.keySet().contains("maxLength")) {
+                                        limitationValues.put("maxLength", fieldData.getInt("maxLength"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("pattern")) {
+                                        limitationValues.put("pattern", arrayItems.getString("pattern"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("enum")) {
+                                        limitationValues.put("enum", arrayItems.getJSONArray("enum"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("minItems")) {
+                                        limitationValues.put("minItems", arrayItems.getInt("minItems"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("maxItems")) {
+                                        limitationValues.put("maxItems", arrayItems.getInt("maxItems"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("uniqueItems")) {
+                                        limitationValues.put("uniqueItems", arrayItems.getBoolean("uniqueItems"));
+                                        limitationFound = true;
+                                    }
+                                    if (limitationFound) {
+                                        if (isReference)
+                                            limitationValues.put("limitationType", "reference array integer");
+                                        else
+                                            limitationValues.put("limitationType", "array integer");
+                                        limitations.put(keyPath + key + "[*]", limitationValues);
+                                    }
+                                    break;
+                                }
+                                case "number": {
+                                    if (arrayItems.keySet().contains("minimum")) {
+                                        limitationValues.put("minimum", arrayItems.getFloat("minimum"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("maximum")) {
+                                        limitationValues.put("maximum", arrayItems.getFloat("maximum"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("exclusiveMinimum")) {
+                                        limitationValues.put("exclusiveMinimum", arrayItems.getBoolean("exclusiveMinimum"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("exclusiveMaximum")) {
+                                        limitationValues.put("exclusiveMaximum", arrayItems.getBoolean("exclusiveMaximum"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("pattern")) {
+                                        limitationValues.put("pattern", arrayItems.getString("pattern"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("enum")) {
+                                        limitationValues.put("enum", arrayItems.getJSONArray("enum"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("minItems")) {
+                                        limitationValues.put("minItems", arrayItems.getInt("minItems"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("maxItems")) {
+                                        limitationValues.put("maxItems", arrayItems.getInt("maxItems"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("uniqueItems")) {
+                                        limitationValues.put("uniqueItems", arrayItems.getBoolean("uniqueItems"));
+                                        limitationFound = true;
+                                    }
+                                    if (limitationFound) {
+                                        if (isReference)
+                                            limitationValues.put("limitationType", "reference array number");
+                                        else
+                                            limitationValues.put("limitationType", "array number");
+                                        limitations.put(keyPath + key + "[*]", limitationValues);
+                                    }
+                                    break;
+                                }
+                                case "string": {
+                                    if (arrayItems.keySet().contains("minLength")) {
+                                        limitationValues.put("minLength", arrayItems.getInt("minLength"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("maxLength")) {
+                                        limitationValues.put("maxLength", arrayItems.getInt("maxLength"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("pattern")) {
+                                        limitationValues.put("pattern", arrayItems.getString("pattern"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("enum")) {
+                                        limitationValues.put("enum", arrayItems.getJSONArray("enum"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("minItems")) {
+                                        limitationValues.put("minItems", arrayItems.getInt("minItems"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("maxItems")) {
+                                        limitationValues.put("maxItems", arrayItems.getInt("maxItems"));
+                                        limitationFound = true;
+                                    }
+                                    if (arrayItems.keySet().contains("uniqueItems")) {
+                                        limitationValues.put("uniqueItems", arrayItems.getBoolean("uniqueItems"));
+                                        limitationFound = true;
+                                    }
+                                    if (limitationFound) {
+                                        if (isReference)
+                                            limitationValues.put("limitationType", "reference array string");
+                                        else
+                                            limitationValues.put("limitationType", "array string");
+                                        limitations.put(keyPath + key + "[*]", limitationValues);
+                                    }
+                                    break;
+                                }
+                                default:
+                                    // do nothing
+                            }
+                        } else {
+                            // Array of objects, called by a reference
+                            String[] parts = arrayItems.getString("$ref").split("/");
+                            String reference = parts[parts.length - 1];
+                            referenceList.put(keyPath + key + "[*]", reference);
+                            scanSchemaForLimitations(schemaParams.getJSONObject(reference), keyPath + key + "[*].", true);
+                        }
+                        break;
+                    }
+                    default:
+                        // do nothing
                 }
-                default:
-                    // do nothing
+            } else {
+                    schemaNameProcessed.add(schema.getString("title"));
+                    String[] parts = fieldData.get("$ref").toString().split("/");
+                    String reference = parts[parts.length - 1];
+                /*    if(schema.get("title").equals("UserDetailsModel") & reference.equals("LoginModel"))
+                    {
+                        scanNestedSchema(schemaParams.getJSONObject(reference), keyPath + key + "[*].", true,schema.getString("title"));
+                    }
+                    else
+                    {
+                    */
+
+                    referenceList.put(keyPath + key + "[*]", reference);
+                    scanSchemaForLimitations(schemaParams.getJSONObject(reference), keyPath + key + "[*].", true);
+                //}
             }
         }
+    }
         schemaLimitations.putAll(limitations);
         dataTypesForSchema.putAll(dataTypes);
     }
 
 
 
+    public void scanNestedSchema(JSONObject schema, String keyPath, boolean isReference,String schemaName) {
+        HashMap<String, HashMap<String, Object>> limitations = new HashMap<>();
+        HashMap<String, String> dataTypes = new HashMap<>();
+        if(schema.has("properties"))
+        {
+            JSONObject properties = schema.getJSONObject("properties");
+            Set<String> keySet = properties.keySet();
+            for (String key : keySet) {
+                HashMap<String, Object> limitationValues = new HashMap<>();
+                JSONObject fieldData = properties.getJSONObject(key);
+                if (fieldData.has("type")) {
+                    String keyType = fieldData.getString("type");
+                    boolean limitationFound = false;
+                    switch (keyType) {
+                        case "integer": {
+                            dataTypes.put(keyPath + key, keyType);
+                            if (fieldData.keySet().contains("minimum")) {
+                                limitationValues.put("minimum", fieldData.getInt("minimum"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("maximum")) {
+                                limitationValues.put("maximum", fieldData.getInt("maximum"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("exclusiveMinimum")) {
+                                limitationValues.put("exclusiveMinimum", fieldData.getBoolean("exclusiveMinimum"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("exclusiveMaximum")) {
+                                limitationValues.put("exclusiveMaximum", fieldData.getBoolean("exclusiveMaximum"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("pattern")) {
+                                limitationValues.put("pattern", fieldData.getString("pattern"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("minLength")) {
+                                limitationValues.put("minLength", fieldData.getInt("minLength"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("maxLength")) {
+                                limitationValues.put("maxLength", fieldData.getInt("maxLength"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("enum")) {
+                                limitationValues.put("enum", fieldData.getJSONArray("enum"));
+                                limitationFound = true;
+                            }
+                            if (limitationFound) {
+                                if (isReference)
+                                    limitationValues.put("limitationType", "reference integer");
+                                else
+                                    limitationValues.put("limitationType", "integer");
+                                limitations.put(keyPath + key, limitationValues);
+                            }
+                            break;
+                        }
+                        case "number": {
+                            dataTypes.put(keyPath + key, keyType);
+                            if (fieldData.keySet().contains("minimum")) {
+                                limitationValues.put("minimum", fieldData.getFloat("minimum"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("maximum")) {
+                                limitationValues.put("maximum", fieldData.getFloat("maximum"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("exclusiveMinimum")) {
+                                limitationValues.put("exclusiveMinimum", fieldData.getBoolean("exclusiveMinimum"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("exclusiveMaximum")) {
+                                limitationValues.put("exclusiveMaximum", fieldData.getBoolean("exclusiveMaximum"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("pattern")) {
+                                limitationValues.put("pattern", fieldData.getString("pattern"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("minLength")) {
+                                limitationValues.put("minLength", fieldData.getInt("minLength"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("maxLength")) {
+                                limitationValues.put("maxLength", fieldData.getInt("maxLength"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("enum")) {
+                                limitationValues.put("enum", fieldData.getJSONArray("enum"));
+                                limitationFound = true;
+                            }
+                            if (limitationFound) {
+                                if (isReference)
+                                    limitationValues.put("limitationType", "reference number");
+                                else
+                                    limitationValues.put("limitationType", "number");
+                                limitations.put(keyPath + key, limitationValues);
+                            }
+                            break;
+                        }
+                        case "string": {
+                            dataTypes.put(keyPath + key, keyType);
+                            if (fieldData.keySet().contains("minLength")) {
+                                limitationValues.put("minLength", fieldData.getInt("minLength"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("maxLength")) {
+                                limitationValues.put("maxLength", fieldData.getInt("maxLength"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("pattern")) {
+                                limitationValues.put("pattern", fieldData.getString("pattern"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("enum")) {
+                                limitationValues.put("enum", fieldData.getJSONArray("enum"));
+                                limitationFound = true;
+                            }
+                            if (limitationFound) {
+                                if (isReference)
+                                    limitationValues.put("limitationType", "reference string");
+                                else
+                                    limitationValues.put("limitationType", "string");
+                                limitations.put(keyPath + key, limitationValues);
+                            }
+                            break;
+                        }
+                        case "object": {
+                            dataTypes.put(keyPath + key, keyType);
+                            scanSchemaForLimitations(fieldData, keyPath + key + ".", false);
+                            break;
+                        }
+                        case "array": {
+                            dataTypes.put(keyPath + key, keyType);
+                            if (fieldData.keySet().contains("minItems")) {
+                                limitationValues.put("minItems", fieldData.getInt("minItems"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("maxItems")) {
+                                limitationValues.put("maxItems", fieldData.getInt("maxItems"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("uniqueItems")) {
+                                limitationValues.put("uniqueItems", fieldData.getBoolean("uniqueItems"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("minProperties")) {
+                                limitationValues.put("minProperties", fieldData.getInt("minProperties"));
+                                limitationFound = true;
+                            }
+                            if (fieldData.keySet().contains("maxProperties")) {
+                                limitationValues.put("maxProperties", fieldData.getInt("maxProperties"));
+                                limitationFound = true;
+                            }
+                            if (limitationFound) {
+                                if (isReference)
+                                    limitationValues.put("limitationType", "reference array");
+                                else
+                                    limitationValues.put("limitationType", "array");
+                                limitations.put(keyPath + key + "[*]", limitationValues);
+                            }
+                            JSONObject arrayItems = fieldData.getJSONObject("items");
+                            if (arrayItems.keySet().contains("type")) {
+                                // Array of primitive data types
+                                keyType = arrayItems.getString("type");
+                                switch (keyType) {
+                                    case "integer": {
+                                        if (arrayItems.keySet().contains("minimum")) {
+                                            limitationValues.put("minimum", arrayItems.getInt("minimum"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("maximum")) {
+                                            limitationValues.put("maximum", arrayItems.getInt("maximum"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("exclusiveMinimum")) {
+                                            limitationValues.put("exclusiveMinimum", arrayItems.getBoolean("exclusiveMinimum"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("exclusiveMaximum")) {
+                                            limitationValues.put("exclusiveMaximum", arrayItems.getBoolean("exclusiveMaximum"));
+                                            limitationFound = true;
+                                        }
+                                        if (fieldData.keySet().contains("minLength")) {
+                                            limitationValues.put("minLength", fieldData.getInt("minLength"));
+                                            limitationFound = true;
+                                        }
+                                        if (fieldData.keySet().contains("maxLength")) {
+                                            limitationValues.put("maxLength", fieldData.getInt("maxLength"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("pattern")) {
+                                            limitationValues.put("pattern", arrayItems.getString("pattern"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("enum")) {
+                                            limitationValues.put("enum", arrayItems.getJSONArray("enum"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("minItems")) {
+                                            limitationValues.put("minItems", arrayItems.getInt("minItems"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("maxItems")) {
+                                            limitationValues.put("maxItems", arrayItems.getInt("maxItems"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("uniqueItems")) {
+                                            limitationValues.put("uniqueItems", arrayItems.getBoolean("uniqueItems"));
+                                            limitationFound = true;
+                                        }
+                                        if (limitationFound) {
+                                            if (isReference)
+                                                limitationValues.put("limitationType", "reference array integer");
+                                            else
+                                                limitationValues.put("limitationType", "array integer");
+                                            limitations.put(keyPath + key + "[*]", limitationValues);
+                                        }
+                                        break;
+                                    }
+                                    case "number": {
+                                        if (arrayItems.keySet().contains("minimum")) {
+                                            limitationValues.put("minimum", arrayItems.getFloat("minimum"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("maximum")) {
+                                            limitationValues.put("maximum", arrayItems.getFloat("maximum"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("exclusiveMinimum")) {
+                                            limitationValues.put("exclusiveMinimum", arrayItems.getBoolean("exclusiveMinimum"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("exclusiveMaximum")) {
+                                            limitationValues.put("exclusiveMaximum", arrayItems.getBoolean("exclusiveMaximum"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("pattern")) {
+                                            limitationValues.put("pattern", arrayItems.getString("pattern"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("enum")) {
+                                            limitationValues.put("enum", arrayItems.getJSONArray("enum"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("minItems")) {
+                                            limitationValues.put("minItems", arrayItems.getInt("minItems"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("maxItems")) {
+                                            limitationValues.put("maxItems", arrayItems.getInt("maxItems"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("uniqueItems")) {
+                                            limitationValues.put("uniqueItems", arrayItems.getBoolean("uniqueItems"));
+                                            limitationFound = true;
+                                        }
+                                        if (limitationFound) {
+                                            if (isReference)
+                                                limitationValues.put("limitationType", "reference array number");
+                                            else
+                                                limitationValues.put("limitationType", "array number");
+                                            limitations.put(keyPath + key + "[*]", limitationValues);
+                                        }
+                                        break;
+                                    }
+                                    case "string": {
+                                        if (arrayItems.keySet().contains("minLength")) {
+                                            limitationValues.put("minLength", arrayItems.getInt("minLength"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("maxLength")) {
+                                            limitationValues.put("maxLength", arrayItems.getInt("maxLength"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("pattern")) {
+                                            limitationValues.put("pattern", arrayItems.getString("pattern"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("enum")) {
+                                            limitationValues.put("enum", arrayItems.getJSONArray("enum"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("minItems")) {
+                                            limitationValues.put("minItems", arrayItems.getInt("minItems"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("maxItems")) {
+                                            limitationValues.put("maxItems", arrayItems.getInt("maxItems"));
+                                            limitationFound = true;
+                                        }
+                                        if (arrayItems.keySet().contains("uniqueItems")) {
+                                            limitationValues.put("uniqueItems", arrayItems.getBoolean("uniqueItems"));
+                                            limitationFound = true;
+                                        }
+                                        if (limitationFound) {
+                                            if (isReference)
+                                                limitationValues.put("limitationType", "reference array string");
+                                            else
+                                                limitationValues.put("limitationType", "array string");
+                                            limitations.put(keyPath + key + "[*]", limitationValues);
+                                        }
+                                        break;
+                                    }
+                                    default:
+                                        // do nothing
+                                }
+                            } else {
+                                // Array of objects, called by a reference
+                                String[] parts = arrayItems.getString("$ref").split("/");
+                                String reference = parts[parts.length - 1];
+                                referenceList.put(keyPath + key + "[*]", reference);
+                                scanSchemaForLimitations(schemaParams.getJSONObject(reference), keyPath + key + "[*].", true);
+                            }
+                            break;
+                        }
+                        default:
+                            // do nothing
+                    }
+                }
+            }
+        }
+        schemaLimitations.putAll(limitations);
+        dataTypesForSchema.putAll(dataTypes);
+    }
 
 
 

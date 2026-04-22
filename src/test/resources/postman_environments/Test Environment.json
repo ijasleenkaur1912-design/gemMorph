@@ -4,7 +4,7 @@
 	"values": [
 		{
 			"key": "baseURL",
-			"value": "https://manas.co.in",
+			"value": "https://gorest.co.in",
 			"type": "default",
 			"enabled": true
 		},
@@ -22,7 +22,7 @@
 		},
 		{
 			"key": "token",
-			"value": "759f53345b10478a6fa17daa758f0fecaf62de8beb6c6456f565d28c2fdd3d41",
+			"value": "79976fef3d096a3dc4877b7649cdb1d6d46afb6bac3399fb4deca029256c29c0",
 			"type": "default",
 			"enabled": true
 		},
